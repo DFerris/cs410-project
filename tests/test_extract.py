@@ -1,0 +1,29 @@
+from locallens.extract import extract_html
+
+PAGE = b"""<html><head><title>Site | Town</title></head><body>
+<nav><a>Home</a><a>Departments</a></nav>
+<div class="cookie-banner">We use cookies</div>
+<main>
+  <h1>Walnut Street Widening</h1>
+  <p>The project widens Walnut Street to four lanes.</p>
+  <h2>Schedule</h2>
+  <ul><li>Construction begins in spring 2026.</li></ul>
+</main>
+<footer>Copyright</footer>
+</body></html>"""
+
+
+def test_extract_html_keeps_main_content_with_sections():
+    title, blocks = extract_html(PAGE)
+    assert title == "Walnut Street Widening"
+    assert [b["text"] for b in blocks] == [
+        "The project widens Walnut Street to four lanes.",
+        "Construction begins in spring 2026.",
+    ]
+    assert blocks[1]["section"] == "Schedule"
+
+
+def test_extract_html_drops_boilerplate():
+    _, blocks = extract_html(PAGE)
+    text = " ".join(b["text"] for b in blocks)
+    assert "cookies" not in text and "Copyright" not in text and "Departments" not in text
