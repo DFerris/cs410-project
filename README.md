@@ -39,6 +39,11 @@ utilities, transit, planning).
 python -m locallens collect --follow-pdfs --max-pdfs 4 --max-pdfs-total 120
 ```
 
+The crawl on 2026-11-13 fetched 182 files (103 pages, 79 PDFs). After dropping
+image-only map PDFs, pages with no text, and duplicates, the corpus has **166
+documents (99 Apex, 67 Holly Springs) and 4,912 passages**. Long master plans
+dominate the passage count; the largest contributes 804 passages.
+
 **Access rules.** The crawler fetches and obeys each host's `robots.txt` and
 honors `Crawl-delay`, which is 10 seconds on both town sites. It waits at least
 2 seconds between requests to any host, identifies itself in its User-Agent, and
