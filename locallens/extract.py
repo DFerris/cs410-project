@@ -151,6 +151,7 @@ def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FIL
             continue
         docs.append({
             "doc_id": m["doc_id"], "url": m["url"], "kind": m["kind"],
+            "town": m.get("town", ""),
             "category": m.get("category", ""),
             "title": m.get("title") or title or m["url"],
             "blocks": blocks,

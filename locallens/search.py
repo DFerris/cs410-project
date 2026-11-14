@@ -127,13 +127,26 @@ class Searcher:
         """
         return list(self.retrievers)
 
-    def search(self, query: str, method: str = "hybrid-rrf", k: int = 10) -> list[Hit]:
+    @property
+    def towns(self) -> list[str]:
+        """Towns present in the corpus.
+
+        Returns:
+            Sorted, non-empty town names from the passages.
+        """
+        return sorted({p.get("town", "") for p in self.passages} - {""})
+
+    def search(self, query: str, method: str = "hybrid-rrf", k: int = 10,
+               towns: list[str] | None = None) -> list[Hit]:
         """Run a query with one retrieval method.
 
         Args:
             query: Natural-language query.
             method: One of :attr:`methods`.
             k: Maximum number of results.
+            towns: If given, only return passages from these towns. Filtering
+                happens after ranking the full collection, so it does not
+                change the relative order of results.
 
         Returns:
             Up to ``k`` :class:`Hit` objects with ranks starting at 1.
@@ -143,5 +156,11 @@ class Searcher:
         """
         if method not in self.retrievers:
             raise ValueError(f"method {method!r} unavailable; choose from {self.methods}")
-        return [Hit(r, s, self.passages[i])
-                for r, (i, s) in enumerate(self.retrievers[method].search(query, k), start=1)]
+        retriever = self.retrievers[method]
+        if not towns:
+            ranked = retriever.search(query, k)
+        else:
+            wanted = set(towns)
+            ranked = [(i, s) for i, s in retriever.search(query, len(self.passages))
+                      if self.passages[i].get("town") in wanted][:k]
+        return [Hit(r, s, self.passages[i]) for r, (i, s) in enumerate(ranked, start=1)]

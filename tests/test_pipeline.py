@@ -57,3 +57,10 @@ def test_pool_label_evaluate_roundtrip(built):
     bm25 = summary[0]
     assert bm25["method"] == "bm25" and bm25["MRR"] == 1.0 and bm25["judged@1"] == 1.0
     assert (tmp / "results" / "per_query.csv").exists()
+
+
+def test_town_filter(built):
+    _, s = built
+    assert s.towns == ["example.org"]           # fixture host is not in config.TOWNS
+    assert s.search("greenway", "bm25", 5, towns=["Nowhere"]) == []
+    assert s.search("greenway", "bm25", 5, towns=["example.org"])

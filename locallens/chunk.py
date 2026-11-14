@@ -40,13 +40,13 @@ def chunk_document(doc: dict, size: int = config.PASSAGE_WORDS,
 
     Args:
         doc: A document dict from ``documents.jsonl`` with keys ``doc_id``,
-            ``title``, ``url``, ``blocks`` and optionally ``category``.
+            ``title``, ``url``, ``blocks`` and optionally ``town`` and ``category``.
         size: Target passage length in words.
         overlap: Words shared between consecutive passages within a section.
 
     Returns:
         A list of passage dicts with keys ``passage_id`` (``<doc_id>-NNNN``),
-        ``doc_id``, ``title``, ``url``, ``category``, ``section``,
+        ``doc_id``, ``title``, ``url``, ``town``, ``category``, ``section``,
         ``page_start``, ``page_end`` (None for HTML), and ``text``.
     """
     runs: list[tuple[str, list[tuple[str, int | None]]]] = []
@@ -66,6 +66,7 @@ def chunk_document(doc: dict, size: int = config.PASSAGE_WORDS,
                 "doc_id": doc["doc_id"],
                 "title": doc["title"],
                 "url": doc["url"],
+                "town": doc.get("town", ""),
                 "category": doc.get("category", ""),
                 "section": section,
                 "page_start": min(pages) if pages else None,

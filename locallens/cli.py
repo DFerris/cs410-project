@@ -26,7 +26,8 @@ def cmd_collect(a):
         if not seeds:
             print(f"no seeds in {a.seeds}")
         else:
-            print(crawl(seeds, follow_pdfs=a.follow_pdfs, max_pdfs_per_page=a.max_pdfs))
+            print(crawl(seeds, follow_pdfs=a.follow_pdfs, max_pdfs_per_page=a.max_pdfs,
+                        max_pdfs_total=a.max_pdfs_total))
 
 
 def cmd_extract(a):
@@ -96,9 +97,9 @@ def cmd_search(a):
     """
     from .search import Searcher
     s = Searcher(alpha=a.alpha)
-    for hit in s.search(a.query, a.method, a.k):
+    for hit in s.search(a.query, a.method, a.k, towns=a.town):
         p = hit.passage
-        where = " > ".join(x for x in (p["title"], p.get("section")) if x)
+        where = " > ".join(x for x in (p.get("town"), p["title"], p.get("section")) if x)
         print(f"\n[{hit.rank}] {hit.score:.4f}  {where}\n    {hit.link}")
         print(textwrap.indent(textwrap.fill(p["text"][:a.chars], 96), "    "))
 
@@ -166,7 +167,8 @@ def main(argv=None):
     p.add_argument("--manual", action="store_true", help="import data/manual/manifest.csv")
     p.add_argument("--crawl", action="store_true", help="with --manual, also crawl seeds")
     p.add_argument("--follow-pdfs", action="store_true", help="also fetch PDFs linked from seed pages")
-    p.add_argument("--max-pdfs", type=int, default=10)
+    p.add_argument("--max-pdfs", type=int, default=10, help="linked documents per seed page")
+    p.add_argument("--max-pdfs-total", type=int, default=None, help="linked documents overall")
     p.set_defaults(func=cmd_collect)
 
     sub.add_parser("extract", help="raw files -> data/processed/documents.jsonl").set_defaults(func=cmd_extract)
@@ -207,6 +209,7 @@ def main(argv=None):
     p.add_argument("-k", type=int, default=5)
     p.add_argument("--alpha", type=float, default=0.5, help="dense weight for hybrid-linear")
     p.add_argument("--chars", type=int, default=400)
+    p.add_argument("--town", action="append", help="restrict to a town (repeatable)")
     p.set_defaults(func=cmd_search)
 
     p = sub.add_parser("pool", help="write eval/pool.csv for relevance labeling")
