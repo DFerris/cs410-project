@@ -28,3 +28,24 @@ def test_extract_html_drops_boilerplate():
     _, blocks = extract_html(PAGE)
     text = " ".join(b["text"] for b in blocks)
     assert "cookies" not in text and "Copyright" not in text and "Departments" not in text
+
+
+CIVICPLUS = b"""<html><body><nav class="siteNav"><a>Residents</a></nav>
+<div id="page" role="main"><h1>Water &amp; Sewer Projects</h1>
+<ol class="breadCrumbs"><li>Home</li></ol>
+<nav class="widget dynamicSubpage"><ol>
+  <li class="megaMenuItem widgetItem">
+    <div class="widgetTitle"><a href="/1744/x">Big Branch Pump Station</a></div>
+    <p class="widgetDesc">A regional sewer solution for the Big Branch basin.</p>
+  </li>
+</ol></nav>
+<nav class="pageLinks"><ul><li><a>Related link</a></li></ul></nav>
+</div></body></html>"""
+
+
+def test_civicplus_subpage_widgets_are_kept_with_titles():
+    title, blocks = extract_html(CIVICPLUS)
+    assert title == "Water & Sewer Projects"
+    assert [(b["section"], b["text"]) for b in blocks] == [
+        ("Big Branch Pump Station", "A regional sewer solution for the Big Branch basin."),
+    ]

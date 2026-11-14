@@ -20,32 +20,44 @@ logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 BOILERPLATE_TAGS = ["script", "style", "noscript", "nav", "header", "footer",
                     "aside", "form", "iframe", "svg", "button"]
+# Hints for page chrome *inside* an identified main-content container. Kept narrow
+# because CMSs reuse words like "menu" for content widgets (CivicPlus lists child
+# projects in <li class="megaMenuItem widgetItem">).
+CONTENT_CHROME_HINTS = ("breadcrumb", "skip", "social", "share", "cookie", "alert-bar")
+# Broader hints, used only when no main-content container exists and we fall back to <body>.
 BOILERPLATE_HINTS = ("nav", "menu", "breadcrumb", "footer", "header", "sidebar",
                      "cookie", "skip", "social", "share", "alert-bar")
 HEADINGS = {"h1", "h2", "h3", "h4"}
+# Non-heading elements that act as headings, e.g. CivicPlus project-list item titles.
+HEADING_CLASSES = ("widgetTitle",)
 TEXT_TAGS = HEADINGS | {"p", "li", "td", "th", "dd", "dt", "blockquote", "pre", "figcaption"}
 
 
-def _is_boilerplate(tag) -> bool:
+def _is_boilerplate(tag, hints: tuple[str, ...] = BOILERPLATE_HINTS) -> bool:
     """Guess whether an element is navigation, a banner, or other page chrome.
 
     Args:
         tag: A BeautifulSoup element.
+        hints: Substrings that mark chrome when found in the element's id,
+            class, or role.
 
     Returns:
-        True if its id, class, or role contains a hint from ``BOILERPLATE_HINTS``.
+        True if its id, class, or role contains one of ``hints``.
     """
     if tag.attrs is None:
         return False
     attrs = " ".join([tag.get("id") or "", *(tag.get("class") or []), tag.get("role") or ""]).lower()
-    return any(h in attrs for h in BOILERPLATE_HINTS)
+    return any(h in attrs for h in hints)
 
 
 def extract_html(raw: bytes) -> tuple[str, list[dict]]:
     """Extract the title and main-content text blocks from an HTML page.
 
     Removes scripts, nav, headers, footers, and other page chrome, then walks the
-    ``<main>``/``<article>`` element (or ``<body>``). Each paragraph, list item,
+    ``<main>``/``role="main"``/``<article>`` element (or ``<body>``). Inside a
+    main-content element only narrow chrome hints (breadcrumbs, share links,
+    cookie banners) are removed; the broad hints apply only to the ``<body>``
+    fallback. Each paragraph, list item,
     or table cell becomes one block. The nearest preceding h2-h4 heading is
     recorded as the block's section; the h1 is used as the title.
 
@@ -60,26 +72,43 @@ def extract_html(raw: bytes) -> tuple[str, list[dict]]:
     title = ""
     if soup.title and soup.title.string:
         title = normalize(soup.title.string)
-    for t in soup(BOILERPLATE_TAGS):
-        t.decompose()
-    for t in soup.find_all(_is_boilerplate):
-        if t.name not in ("html", "body", "main"):
+    root = soup.find("main") or soup.find(attrs={"role": "main"}) or soup.find("article")
+    hints = CONTENT_CHROME_HINTS
+    if root is None:
+        root, hints = soup.body or soup, BOILERPLATE_HINTS
+    for t in root(BOILERPLATE_TAGS):
+        # CMS "subpage" widgets list child projects with descriptions inside <nav>;
+        # keep those, drop navs that are bare link lists.
+        if not t.decomposed and not (t.name == "nav" and hints is CONTENT_CHROME_HINTS and t.find("p")):
             t.decompose()
-    root = soup.find("main") or soup.find(attrs={"role": "main"}) or soup.find("article") or soup.body or soup
+    for t in root.find_all(lambda tag: _is_boilerplate(tag, hints)):
+        if not t.decomposed:
+            t.decompose()
 
     h1 = root.find("h1")
     if h1 and h1.get_text(strip=True):
         title = normalize(h1.get_text(" "))
 
     blocks, section = [], ""
-    for el in root.find_all(TEXT_TAGS):
+    def is_heading_like(tag) -> bool:
+        """Match text tags plus divs carrying a heading class.
+
+        Args:
+            tag: A BeautifulSoup element.
+
+        Returns:
+            True if the element should be visited by the block walk.
+        """
+        return tag.name in TEXT_TAGS or bool(set(tag.get("class") or []) & set(HEADING_CLASSES))
+
+    for el in root.find_all(is_heading_like):
         # skip containers whose text will be emitted by a nested text tag
         if el.name in ("li", "td", "dd", "blockquote") and el.find(TEXT_TAGS - HEADINGS):
             continue
         text = normalize(el.get_text(" "))
         if not text:
             continue
-        if el.name in HEADINGS:
+        if el.name in HEADINGS or el.name not in TEXT_TAGS:
             section = "" if el.name == "h1" else text   # h1 is the title, not a section
             continue
         blocks.append({"text": text, "section": section, "page": None})
