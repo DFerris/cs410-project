@@ -17,9 +17,18 @@ from ..textutil import tokenize
 
 
 class BM25:
+    """Okapi BM25 ranker. See the module docstring for the scoring formula."""
+
     name = "bm25"
 
     def __init__(self, k1: float = 1.2, b: float = 0.75):
+        """Create an empty BM25 model; call :meth:`fit` before searching.
+
+        Args:
+            k1: Term-frequency saturation. Higher values let repeated terms keep
+                adding to the score.
+            b: Length normalization, from 0 (none) to 1 (full).
+        """
         self.k1, self.b = k1, b
         self.postings: dict[str, list[tuple[int, int]]] = {}
         self.idf: dict[str, float] = {}
@@ -27,6 +36,14 @@ class BM25:
         self.avgdl = 0.0
 
     def fit(self, texts: list[str]) -> "BM25":
+        """Build the inverted index and IDF table for a collection.
+
+        Args:
+            texts: One string per passage. List position becomes the passage index.
+
+        Returns:
+            ``self``, so calls can be chained.
+        """
         postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
         lengths = []
         for i, text in enumerate(texts):
@@ -42,6 +59,14 @@ class BM25:
         return self
 
     def scores(self, query: str) -> np.ndarray:
+        """Score every passage against a query.
+
+        Args:
+            query: Natural-language query; tokenized like the passages.
+
+        Returns:
+            A float32 array of BM25 scores, one per passage (0 where no term matches).
+        """
         scores = np.zeros(len(self.doc_len), dtype=np.float32)
         if not len(scores):
             return scores
@@ -56,6 +81,16 @@ class BM25:
         return scores
 
     def search(self, query: str, k: int = 10) -> list[tuple[int, float]]:
+        """Return the top-scoring passages for a query.
+
+        Args:
+            query: Natural-language query.
+            k: Maximum number of results.
+
+        Returns:
+            Up to ``k`` ``(passage_index, score)`` pairs, best first. Passages with
+            score 0 (no shared terms) are never returned.
+        """
         s = self.scores(query)
         k = min(k, int((s > 0).sum()))
         if k == 0:
@@ -65,12 +100,28 @@ class BM25:
         return [(int(i), float(s[i])) for i in top]
 
     def save(self, path: Path) -> None:
+        """Pickle the fitted model.
+
+        Args:
+            path: Destination file; parent directories are created.
+
+        Returns:
+            None.
+        """
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as f:
             pickle.dump(self.__dict__, f)
 
     @classmethod
     def load(cls, path: Path) -> "BM25":
+        """Load a model saved with :meth:`save`.
+
+        Args:
+            path: The pickle file.
+
+        Returns:
+            The restored :class:`BM25` instance.
+        """
         obj = cls()
         with open(path, "rb") as f:
             obj.__dict__.update(pickle.load(f))
