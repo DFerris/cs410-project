@@ -20,6 +20,7 @@ def test_extract_html_keeps_main_content_with_sections():
         "The project widens Walnut Street to four lanes.",
         "Construction begins in spring 2026.",
     ]
+    assert blocks[0]["section"] == ""          # h1 is the title, not a section
     assert blocks[1]["section"] == "Schedule"
 
 

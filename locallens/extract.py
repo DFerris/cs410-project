@@ -58,7 +58,7 @@ def extract_html(raw: bytes) -> tuple[str, list[dict]]:
         if not text:
             continue
         if el.name in HEADINGS:
-            section = text
+            section = "" if el.name == "h1" else text   # h1 is the title, not a section
             continue
         blocks.append({"text": text, "section": section, "page": None})
     return title, blocks
