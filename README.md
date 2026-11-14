@@ -1,7 +1,7 @@
 # LocalLens
 
-Ranked retrieval over official Town of Cary, NC documents about roads, greenways,
-sidewalks, parks, drainage, and construction. You type a question in plain language
+Ranked retrieval over official documents from the towns of **Holly Springs** and
+**Apex**, NC about roads, greenways, sidewalks, parks, drainage, and construction. You type a question in plain language
 and LocalLens returns supporting passages with links back to the source documents.
 It ranks passages and does not generate answers.
 
@@ -24,19 +24,37 @@ python -m pytest            # 32 tests; the dense test downloads a ~90 MB model 
 | 3. Chunk | `python -m locallens chunk [--size 180 --overlap 40]` | `data/processed/passages.jsonl` |
 | 4. Index | `python -m locallens index [--no-dense]` | `indexes/` |
 | 2–4 | `python -m locallens build` | |
-| Search | `python -m locallens search "new greenway connections" -m hybrid-rrf` | |
+| Search | `python -m locallens search "new greenway connections" -m hybrid-rrf [--town Apex]` | |
 | Demo | `streamlit run app.py` | |
 
-### Collecting documents (please read)
+### Collecting documents
 
-`www.carync.gov` sits behind a CDN that returns **HTTP 403 to every automated client,
-including requests for `robots.txt`**. We read that as a refusal of crawlers, so the
-crawler skips any host that answers this way, and we do not try to get around it.
-Collect Cary documents by hand instead (see [data/manual/README.md](data/manual/README.md)):
-save each page or PDF in a browser, put it in `data/manual/files/`, and add a row to
-`data/manual/manifest.csv` with its original URL. For other hosts that allow crawling,
-add them to `data/seeds.txt`. The crawler obeys `robots.txt` and `Crawl-delay`, waits
-at least 2 seconds between requests, and identifies itself in its User-Agent.
+The corpus comes from public pages on `www.hollyspringsnc.gov` and `www.apexnc.org`,
+plus the PDFs they link to (fact sheets, plans, maps). The seed pages in
+[data/seeds.txt](data/seeds.txt) were picked by hand from each town's `sitemap.xml`
+and tagged with a category (roads, sidewalks, greenways, parks, stormwater,
+utilities, transit, planning).
+
+```bash
+python -m locallens collect --follow-pdfs --max-pdfs 4 --max-pdfs-total 120
+```
+
+**Access rules.** The crawler fetches and obeys each host's `robots.txt` and
+honors `Crawl-delay`, which is 10 seconds on both town sites. It waits at least
+2 seconds between requests to any host, identifies itself in its User-Agent, and
+skips any host whose `robots.txt` request returns 401/403/5xx. Both sites'
+`robots.txt` files also have a separate group for AI-training and SEO crawlers
+(GPTBot, ClaudeBot, CCBot, ...). Our crawler is not one of those and falls under
+the general `User-agent: *` rules.
+
+We first targeted Cary and also checked Raleigh. Both `www.carync.gov` (Akamai)
+and `raleighnc.gov` (Cloudflare) return HTTP 403 to all automated clients, even
+for `robots.txt`, so we did not crawl them.
+
+Documents can also be added by hand through `data/manual/manifest.csv`
+(see [data/manual/README.md](data/manual/README.md)) and imported with
+`python -m locallens collect --manual`. Each document is tagged with its town,
+taken from the host or from the manifest's optional `town` column.
 
 ## Retrieval methods
 

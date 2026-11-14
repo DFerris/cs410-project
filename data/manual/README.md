@@ -1,7 +1,7 @@
 # Manually collected documents
 
-`www.carync.gov` blocks automated clients (HTTP 403 from its CDN, even for
-`robots.txt`), so LocalLens does not crawl it. Instead, collect documents by hand:
+Use this for documents the crawler can't reach, such as a PDF found through a
+search engine, or a page on a site that blocks automated clients.
 
 1. Open the page or PDF in a normal browser.
 2. Save it into `data/manual/files/` (HTML: "Save Page As → Webpage, HTML only"; PDFs: download).
@@ -12,6 +12,7 @@
    | file     | filename inside `files/`                                  |
    | url      | the original public URL (used for result links)           |
    | title    | optional; extracted from the document if blank            |
-   | category | e.g. roads, greenways, sidewalks, parks, stormwater, construction |
+   | category | e.g. roads, greenways, sidewalks, parks, stormwater, utilities, transit, planning |
+   | town     | optional; taken from the URL's host if blank (see `TOWNS` in `locallens/config.py`) |
 
-4. Run `python -m locallens collect --manual`.
+4. Run `python -m locallens collect --manual`, then `python -m locallens build`.

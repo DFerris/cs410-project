@@ -1,7 +1,7 @@
 [project]
 name = "locallens"
 version = "0.1.0"
-description = "Ranked retrieval over Town of Cary infrastructure and development documents"
+description = "Ranked retrieval over Holly Springs and Apex, NC infrastructure and development documents"
 requires-python = ">=3.10"
 dependencies = [
   "requests>=2.31", "beautifulsoup4>=4.12", "lxml>=5.0", "pypdf>=4.0",

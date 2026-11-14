@@ -9,3 +9,4 @@ data/processed/
 indexes/
 results/
 *.egg-info/
+crawl.log
