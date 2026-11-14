@@ -1,0 +1,7 @@
+# Seed URLs for the crawler: one "URL [category]" per line.
+# The crawler obeys robots.txt and skips hosts that refuse automated clients.
+# NOTE (2026-11): www.carync.gov returns HTTP 403 to all non-browser clients,
+# including for robots.txt, so it is treated as disallowed. Save those pages by
+# hand into data/manual/ instead (see data/manual/README.md).
+#
+# https://example.gov/some-plan.pdf   roads
