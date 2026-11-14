@@ -9,11 +9,21 @@ CS 410 course project: Dylan (collection and preprocessing), Charles (indexing a
 
 ## Setup
 
+Uses a conda environment with Python 3.13. Packages come from `requirements.txt` via pip,
+so that file is the single list of dependencies.
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+conda create -n locallens python=3.13 -y
+conda activate locallens
 pip install -r requirements.txt && pip install -e .
-python -m pytest            # 32 tests; the dense test downloads a ~90 MB model once
+python -m pytest            # 39 tests; the dense test downloads a ~90 MB model once
 ```
+
+Run `conda activate locallens` in every new terminal before using `python -m locallens`.
+A `ModuleNotFoundError` (e.g. `No module named 'nltk'`) means the environment isn't active.
+
+Not using conda? A plain venv works too:
+`python3 -m venv .venv && source .venv/bin/activate`, then the same `pip install` line.
 
 ## Pipeline
 
