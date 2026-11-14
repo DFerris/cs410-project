@@ -6,6 +6,7 @@ chunker can keep section headings (HTML) and page numbers (PDF) as metadata.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 
@@ -152,8 +153,11 @@ def extract_pdf(path: Path) -> tuple[str, list[dict]]:
 def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FILE, log=print) -> int:
     """Extract every document in the raw store into ``documents.jsonl``.
 
-    Documents that fail to parse or yield no text are logged and skipped. A
-    title from the manual manifest takes precedence over the extracted one.
+    Documents that fail to parse or yield no text are logged and skipped, as
+    are exact duplicates (the same text reached through two URLs, e.g.
+    ``/DocumentCenter/View/123`` and ``/DocumentCenter/View/123/Name``); the
+    first copy in ``meta.jsonl`` order is kept. A title from the manifest or
+    link text takes precedence over the extracted one.
 
     Args:
         raw_dir: Directory containing raw files and ``meta.jsonl``.
@@ -164,7 +168,7 @@ def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FIL
         The number of documents written.
     """
     meta = load_meta(raw_dir / "meta.jsonl")
-    docs = []
+    docs, seen = [], {}
     for m in meta.values():
         path = raw_dir / m["file"]
         try:
@@ -178,6 +182,11 @@ def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FIL
         if not blocks:
             log(f"  no text (scanned PDF or empty page?): {m['url']}")
             continue
+        digest = hashlib.sha1("\n".join(b["text"] for b in blocks).encode("utf-8")).hexdigest()
+        if digest in seen:
+            log(f"  duplicate of {seen[digest]}: {m['url']}")
+            continue
+        seen[digest] = m["url"]
         docs.append({
             "doc_id": m["doc_id"], "url": m["url"], "kind": m["kind"],
             "town": m.get("town", ""),

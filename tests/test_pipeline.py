@@ -64,3 +64,13 @@ def test_town_filter(built):
     assert s.towns == ["example.org"]           # fixture host is not in config.TOWNS
     assert s.search("greenway", "bm25", 5, towns=["Nowhere"]) == []
     assert s.search("greenway", "bm25", 5, towns=["example.org"])
+
+
+def test_duplicate_documents_are_dropped(tmp_path):
+    manual = tmp_path / "manual"
+    shutil.copytree(FIXTURES, manual)
+    with open(manual / "manifest.csv", "a") as f:
+        f.write("greenway.html,https://example.org/greenway-copy,,greenways\n")
+    quiet = lambda *a, **k: None
+    import_manual(manual, tmp_path / "raw", log=quiet)
+    assert extract_all(tmp_path / "raw", tmp_path / "docs.jsonl", log=quiet) == 4
