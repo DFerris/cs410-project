@@ -41,7 +41,8 @@ with st.sidebar:
     searcher = get_searcher(alpha)
     labels = {"hybrid-rrf": "Hybrid (RRF)", "hybrid-linear": "Hybrid (linear)",
               "bm25": "BM25 (keyword)", "dense": "Semantic"}
-    method = st.radio("Ranking", searcher.methods, format_func=labels.get)
+    default = searcher.methods.index("hybrid-rrf") if "hybrid-rrf" in searcher.methods else 0
+    method = st.radio("Ranking", searcher.methods, index=default, format_func=labels.get)
     k = st.slider("Results", 3, 25, 10)
     compare = st.checkbox("Compare all methods side by side")
     st.markdown(f"**Corpus:** {len({p['doc_id'] for p in searcher.passages})} documents, "
