@@ -49,3 +49,10 @@ def test_civicplus_subpage_widgets_are_kept_with_titles():
     assert [(b["section"], b["text"]) for b in blocks] == [
         ("Big Branch Pump Station", "A regional sewer solution for the Big Branch basin."),
     ]
+
+
+def test_clean_title_strips_file_type_markers():
+    from locallens.extract import clean_title
+    assert clean_title("Bike Apex: The Comprehensive Bicycle Plan (PDF)") == "Bike Apex: The Comprehensive Bicycle Plan"
+    assert clean_title("Apex Quick Reference Map PDF") == "Apex Quick Reference Map"
+    assert clean_title("  Downtown   Plan ") == "Downtown Plan"

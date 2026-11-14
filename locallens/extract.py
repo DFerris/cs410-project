@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -150,6 +151,23 @@ def extract_pdf(path: Path) -> tuple[str, list[dict]]:
     return title, blocks
 
 
+_FILE_SUFFIX = re.compile(r"\s*[\(\[]?\b(pdf|docx?)\b[\)\]]?\s*$", re.I)
+
+
+def clean_title(title: str) -> str:
+    """Tidy a document title taken from link text or metadata.
+
+    Args:
+        title: Raw title, e.g. ``"Bike Apex Plan (PDF)"``.
+
+    Returns:
+        The title with whitespace collapsed and a trailing file-type marker
+        such as ``(PDF)``, ``PDF`` or ``[DOC]`` removed.
+    """
+    title = " ".join((title or "").split())
+    return _FILE_SUFFIX.sub("", title).strip(" -–")
+
+
 def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FILE, log=print) -> int:
     """Extract every document in the raw store into ``documents.jsonl``.
 
@@ -191,7 +209,7 @@ def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FIL
             "doc_id": m["doc_id"], "url": m["url"], "kind": m["kind"],
             "town": m.get("town", ""),
             "category": m.get("category", ""),
-            "title": m.get("title") or title or m["url"],
+            "title": clean_title(m.get("title") or title) or m["url"],
             "blocks": blocks,
         })
     n = write_jsonl(out, docs)
