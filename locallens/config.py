@@ -16,6 +16,12 @@ RAW_META = RAW_DIR / "meta.jsonl"
 DOCUMENTS_FILE = PROCESSED_DIR / "documents.jsonl"
 PASSAGES_FILE = PROCESSED_DIR / "passages.jsonl"
 
+# host -> municipality, used to tag documents (see collect.town_for)
+TOWNS = {
+    "hollyspringsnc.gov": "Holly Springs",
+    "apexnc.org": "Apex",
+}
+
 USER_AGENT = "LocalLens-CS410/0.1 (academic project; respects robots.txt)"
 MIN_DELAY_SECONDS = 2.0
 

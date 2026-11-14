@@ -49,19 +49,59 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _kind(content_type: str, url: str) -> str:
-    """Decide whether a fetched resource is a PDF or an HTML page.
+def _kind(content_type: str, url: str) -> str | None:
+    """Decide whether a fetched resource is a PDF, an HTML page, or unsupported.
 
     Args:
         content_type: The response's ``Content-Type`` header (may be empty).
         url: The resource URL, used as a fallback via its ``.pdf`` extension.
 
     Returns:
-        ``"pdf"`` or ``"html"``.
+        ``"pdf"``, ``"html"``, or None for types we cannot extract text from
+        (images, Word documents, spreadsheets, ...).
     """
-    if "pdf" in content_type.lower() or urlparse(url).path.lower().endswith(".pdf"):
+    ct = content_type.lower()
+    if "pdf" in ct or (not ct and urlparse(url).path.lower().endswith(".pdf")):
         return "pdf"
-    return "html"
+    if not ct or "html" in ct:
+        return "html"
+    return None
+
+
+def town_for(url: str) -> str:
+    """Name of the municipality that publishes a URL.
+
+    Args:
+        url: A document URL.
+
+    Returns:
+        The town from ``config.TOWNS`` for the URL's host, or the bare host
+        name if it is not listed.
+    """
+    host = urlparse(url).netloc.lower()
+    return config.TOWNS.get(host, config.TOWNS.get(host.removeprefix("www."), host))
+
+
+def interleave_by_host(seeds: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Reorder seeds round-robin across hosts.
+
+    The crawl delay is per host, so alternating hosts lets one host's delay
+    elapse while another is being fetched.
+
+    Args:
+        seeds: ``(url, category)`` pairs.
+
+    Returns:
+        The same pairs, alternating between hosts and keeping each host's
+        original order.
+    """
+    by_host: dict[str, list[tuple[str, str]]] = {}
+    for seed in seeds:
+        by_host.setdefault(urlparse(seed[0]).netloc, []).append(seed)
+    out, lists = [], list(by_host.values())
+    for i in range(max((len(l) for l in lists), default=0)):
+        out.extend(l[i] for l in lists if i < len(l))
+    return out
 
 
 def load_meta(path: Path = config.RAW_META) -> dict[str, dict]:
@@ -221,22 +261,31 @@ class PoliteSession:
         return self.http.get(url, timeout=self.timeout)
 
 
-def _linked_pdfs(html: str, base_url: str) -> list[str]:
-    """Find PDF links on an HTML page.
+def _linked_docs(html: str, base_url: str) -> list[tuple[str, str]]:
+    """Find links to documents (PDFs) on an HTML page on the same host.
+
+    Recognizes ``.pdf`` paths and CivicPlus ``/DocumentCenter/View/<id>``
+    links, which have no file extension. Their actual type is checked from
+    the ``Content-Type`` when fetched.
 
     Args:
         html: The page's HTML source.
         base_url: The page URL, used to resolve relative links.
 
     Returns:
-        Absolute PDF URLs without fragments, de-duplicated, in page order.
+        ``(absolute_url, link_text)`` pairs without fragments, de-duplicated,
+        in page order. Links to other hosts are dropped.
     """
     soup = BeautifulSoup(html, "lxml")
-    out = []
+    host = urlparse(base_url).netloc
+    out, seen = [], set()
     for a in soup.find_all("a", href=True):
         href = urldefrag(urljoin(base_url, a["href"]))[0]
-        if urlparse(href).path.lower().endswith(".pdf") and href not in out:
-            out.append(href)
+        u = urlparse(href)
+        is_doc = u.path.lower().endswith(".pdf") or "/documentcenter/view/" in u.path.lower()
+        if is_doc and u.netloc == host and href not in seen:
+            seen.add(href)
+            out.append((href, " ".join(a.get_text(" ").split())))
     return out
 
 
@@ -244,6 +293,7 @@ def crawl(
     seeds: list[tuple[str, str]],
     follow_pdfs: bool = False,
     max_pdfs_per_page: int = 10,
+    max_pdfs_total: int | None = None,
     session: PoliteSession | None = None,
     raw_dir: Path = config.RAW_DIR,
     log=print,
@@ -257,23 +307,27 @@ def crawl(
         seeds: ``(url, category)`` pairs, e.g. from :func:`read_seeds`.
         follow_pdfs: If True, also queue PDFs linked from each seed HTML page
             (one level deep only).
-        max_pdfs_per_page: Maximum number of linked PDFs to queue per seed page.
+        max_pdfs_per_page: Maximum number of linked documents to queue per seed page.
+        max_pdfs_total: Maximum number of linked documents to queue overall
+            (None for no limit).
         session: HTTP client to use; a new :class:`PoliteSession` by default.
         raw_dir: Directory to store downloaded files and ``meta.jsonl``.
         log: Function called with progress messages.
 
     Returns:
-        Counts with keys ``fetched``, ``skipped_existing``, ``disallowed``, ``failed``.
+        Counts with keys ``fetched``, ``skipped_existing``, ``disallowed``,
+        ``failed``, and ``unsupported``.
     """
     session = session or PoliteSession()
     raw_dir.mkdir(parents=True, exist_ok=True)
     meta_path = raw_dir / "meta.jsonl"
     meta = load_meta(meta_path)
-    stats = {"fetched": 0, "skipped_existing": 0, "disallowed": 0, "failed": 0}
-    queue = [(url, cat, None) for url, cat in seeds]
+    stats = {"fetched": 0, "skipped_existing": 0, "disallowed": 0, "failed": 0, "unsupported": 0}
+    queue = [(url, cat, None, "") for url, cat in interleave_by_host(seeds)]
+    queued_docs = 0
 
     while queue:
-        url, category, parent = queue.pop(0)
+        url, category, parent, link_text = queue.pop(0)
         doc_id = doc_id_for(url)
         if doc_id in meta:
             stats["skipped_existing"] += 1
@@ -294,20 +348,27 @@ def crawl(
             continue
 
         kind = _kind(r.headers.get("Content-Type", ""), url)
+        if kind is None:
+            log(f"  unsupported type {r.headers.get('Content-Type')}: {url}")
+            stats["unsupported"] += 1
+            continue
         path = raw_dir / f"{doc_id}.{kind}"
         path.write_bytes(r.content)
         meta[doc_id] = {
             "doc_id": doc_id, "url": url, "file": path.name, "kind": kind,
-            "category": category, "title": "", "source": "crawl",
-            "parent_url": parent, "retrieved_at": _now(),
+            "town": town_for(url), "category": category, "title": link_text,
+            "source": "crawl", "parent_url": parent, "retrieved_at": _now(),
         }
         save_meta(meta, meta_path)
         stats["fetched"] += 1
         log(f"  saved {kind}: {url}")
 
         if follow_pdfs and kind == "html" and parent is None:
-            for pdf in _linked_pdfs(r.text, url)[:max_pdfs_per_page]:
-                queue.append((pdf, category, url))
+            for doc_url, text in _linked_docs(r.text, url)[:max_pdfs_per_page]:
+                if max_pdfs_total is not None and queued_docs >= max_pdfs_total:
+                    break
+                queue.append((doc_url, category, url, text))
+                queued_docs += 1
     return stats
 
 
@@ -318,7 +379,7 @@ def import_manual(
 ) -> int:
     """Copy hand-saved documents listed in ``manifest.csv`` into the raw store.
 
-    The manifest columns are ``file,url,title,category``; ``file`` is relative to
+    The manifest columns are ``file,url,title,category[,town]``; ``file`` is relative to
     ``<manual_dir>/files``. Rows whose file is missing are logged and skipped.
 
     Args:
@@ -350,6 +411,7 @@ def import_manual(
             shutil.copyfile(src, dest)
             meta[doc_id] = {
                 "doc_id": doc_id, "url": url, "file": dest.name, "kind": kind,
+                "town": (row.get("town") or "").strip() or town_for(url),
                 "category": (row.get("category") or "").strip(),
                 "title": (row.get("title") or "").strip(),
                 "source": "manual", "parent_url": None, "retrieved_at": _now(),
