@@ -48,7 +48,7 @@ def highlight(text: str, query: str) -> str:
 
 
 st.title("LocalLens")
-st.caption("Search Town of Cary infrastructure and development documents. "
+st.caption("Search Holly Springs and Apex, NC infrastructure and development documents. "
            "Results are passages from official sources. Open the link to read the full document.")
 
 if not (config.INDEX_DIR / "passage_ids.json").exists():
@@ -64,6 +64,7 @@ with st.sidebar:
     default = searcher.methods.index("hybrid-rrf") if "hybrid-rrf" in searcher.methods else 0
     method = st.radio("Ranking", searcher.methods, index=default, format_func=labels.get)
     k = st.slider("Results", 3, 25, 10)
+    towns = st.multiselect("Towns", searcher.towns, default=searcher.towns)
     compare = st.checkbox("Compare all methods side by side")
     st.markdown(f"**Corpus:** {len({p['doc_id'] for p in searcher.passages})} documents, "
                 f"{len(searcher.passages)} passages")
@@ -87,7 +88,7 @@ def render(hits, q):
     for h in hits:
         p = h.passage
         meta = " · ".join(x for x in (
-            p.get("category"), p.get("section"),
+            p.get("town"), p.get("category"), p.get("section"),
             f"page {p['page_start']}" if p.get("page_start") else "") if x)
         st.markdown(f"**{h.rank}. [{html.escape(p['title'])}]({h.link})**  \n"
                     f"<small>{html.escape(meta)} · score {h.score:.3f}</small>",
@@ -102,6 +103,6 @@ if query:
         for col, m in zip(cols, searcher.methods):
             with col:
                 st.subheader(labels[m])
-                render(searcher.search(query, m, k), query)
+                render(searcher.search(query, m, k, towns), query)
     else:
-        render(searcher.search(query, method, k), query)
+        render(searcher.search(query, method, k, towns), query)
