@@ -1,7 +1,113 @@
 # Seed URLs for the crawler: one "URL [category]" per line.
-# The crawler obeys robots.txt and skips hosts that refuse automated clients.
-# NOTE (2026-11): www.carync.gov returns HTTP 403 to all non-browser clients,
-# including for robots.txt, so it is treated as disallowed. Save those pages by
-# hand into data/manual/ instead (see data/manual/README.md).
+# Pages chosen from each town's public sitemap.xml (November 2026).
+# Both sites allow general crawlers in robots.txt with Crawl-delay: 10.
 #
-# https://example.gov/some-plan.pdf   roads
+# Not used: www.carync.gov and raleighnc.gov return HTTP 403 to automated
+# clients (even for robots.txt), so they are treated as disallowed.
+
+# ---- Holly Springs ----
+https://www.hollyspringsnc.gov/2041/Transportation  roads
+https://www.hollyspringsnc.gov/2001/Transportation-Projects  roads
+https://www.hollyspringsnc.gov/2894/Avent-Ferry-Road-Widening---Ralph-Stephe  roads
+https://www.hollyspringsnc.gov/1998/Holly-Springs-Road-Widening  roads
+https://www.hollyspringsnc.gov/1663/Holly-Springs-Road-Widening---Central  roads
+https://www.hollyspringsnc.gov/1671/Holly-Springs-Road-Widening-West-55-to-M  roads
+https://www.hollyspringsnc.gov/2895/Intelligent-Transportation-System  roads
+https://www.hollyspringsnc.gov/2947/Completed-Transportation-Bond-Projects-2  roads
+https://www.hollyspringsnc.gov/2617/Transportation-Planning  roads
+https://www.hollyspringsnc.gov/2216/Neighborhood-Traffic-Calming-Request  roads
+https://www.hollyspringsnc.gov/200/Street-Sidewalk-Maintenance  roads
+https://www.hollyspringsnc.gov/2973/Street-Sidewalk-Maintenance-FAQs  roads
+https://www.hollyspringsnc.gov/2936/Festival-Street  roads
+https://www.hollyspringsnc.gov/1992/Transportation  roads
+https://www.hollyspringsnc.gov/2655/Main-Street-Sidewalk-Connection---Arbor-  sidewalks
+https://www.hollyspringsnc.gov/2961/Middle-Creek-Greenway-Pedestrian-Crossin  greenways
+https://www.hollyspringsnc.gov/1568/Utley-Creek-Greenway---Morgan-Park-to-Ho  greenways
+https://www.hollyspringsnc.gov/2730/Greenway-Connections  greenways
+https://www.hollyspringsnc.gov/326/Trails-Greenways  greenways
+https://www.hollyspringsnc.gov/2674/Carl-Dean-Greenway  greenways
+https://www.hollyspringsnc.gov/2679/Jones-Park-Greenway  greenways
+https://www.hollyspringsnc.gov/2417/Middle-Creek-Greenway  greenways
+https://www.hollyspringsnc.gov/2675/Oak-Leaf-Greenway  greenways
+https://www.hollyspringsnc.gov/2676/Utley-Creek-Greenway  greenways
+https://www.hollyspringsnc.gov/2678/Veterans-Park-Greenway  greenways
+https://www.hollyspringsnc.gov/2776/Parks-Facilities-Major-Greenways-Map  greenways
+https://www.hollyspringsnc.gov/550/Parks-Recreation-Projects  parks
+https://www.hollyspringsnc.gov/2316/Eagles-Landing-Park  parks
+https://www.hollyspringsnc.gov/2920/Future-Park-Near-Avent-Ferry-and-Rex-Roa  parks
+https://www.hollyspringsnc.gov/2974/Future-Park-Near-Carolina-Springs  parks
+https://www.hollyspringsnc.gov/2416/Park-Master-Plans  parks
+https://www.hollyspringsnc.gov/2050/Parks-Recreation-and-Greenways-Master-Pl  parks
+https://www.hollyspringsnc.gov/2618/Holly-Springs-Parks-Bond-Projects  parks
+https://www.hollyspringsnc.gov/2727/Womble-Park-Improvements  parks
+https://www.hollyspringsnc.gov/1813/Parks-Facilities-Greenways  parks
+https://www.hollyspringsnc.gov/2934/Middle-Creek-Streambank-Restoration  stormwater
+https://www.hollyspringsnc.gov/132/Post-Construction-Stormwater-Management  stormwater
+https://www.hollyspringsnc.gov/2222/Interactive-Stormwater-Map  stormwater
+https://www.hollyspringsnc.gov/898/Clean-Streams-Initiative  stormwater
+https://www.hollyspringsnc.gov/911/About-Stream-Buffers  stormwater
+https://www.hollyspringsnc.gov/2003/Water-Wastewater-Stormwater-Projects  utilities
+https://www.hollyspringsnc.gov/2889/Business-Park-Pump-Station-Force-Main-Im  utilities
+https://www.hollyspringsnc.gov/2627/Water-Wastewater-Expansions  utilities
+https://www.hollyspringsnc.gov/2217/Bus-Service  transit
+https://www.hollyspringsnc.gov/1912/Projects-Initiatives  planning
+https://www.hollyspringsnc.gov/1549/Bond-Project-Portal  planning
+https://www.hollyspringsnc.gov/327/Comprehensive-Plan  planning
+https://www.hollyspringsnc.gov/2462/Downtown-Area-Plan  planning
+https://www.hollyspringsnc.gov/339/Development-Activity  planning
+https://www.hollyspringsnc.gov/261/Development-Public-Hearings  planning
+https://www.hollyspringsnc.gov/527/Long-Range-Planning-Special-Projects  planning
+https://www.hollyspringsnc.gov/1424/Plans-Rules-Regulations  planning
+https://www.hollyspringsnc.gov/1434/Downtown-Holly-Springs  planning
+
+# ---- Apex ----
+https://www.apexnc.org/917/Transportation  roads
+https://www.apexnc.org/813/Traffic-Transportation  roads
+https://www.apexnc.org/371/Transportation-Projects  roads
+https://www.apexnc.org/1855/Town-Road-Projects  roads
+https://www.apexnc.org/2009/Apex-Peakway-North-Widening  roads
+https://www.apexnc.org/1847/NCDOT-Projects  roads
+https://www.apexnc.org/1849/Traffic-Signal-Projects  roads
+https://www.apexnc.org/1854/Street-Maintenance-Projects  roads
+https://www.apexnc.org/1846/Completed-Transportation-Projects  roads
+https://www.apexnc.org/2157/Old-Raleigh-Road  roads
+https://www.apexnc.org/2048/Short-Term-Projects  roads
+https://www.apexnc.org/208/Transportation-Project-Priorities-and-Fu  roads
+https://www.apexnc.org/637/Transportation-Construction  roads
+https://www.apexnc.org/586/Street-Maintenance  roads
+https://www.apexnc.org/190/Roadway-Design  roads
+https://www.apexnc.org/207/Traffic-Signals  roads
+https://www.apexnc.org/1586/2021-Streets-and-Sidewalks-Bond  roads
+https://www.apexnc.org/1728/Transportation-Infrastructure-Developmen  roads
+https://www.apexnc.org/1949/Sidewalk-Prioritization-Safe-Routes-to-S  sidewalks
+https://www.apexnc.org/1848/Pedestrian-Bike-and-Transit-Projects  sidewalks
+https://www.apexnc.org/1637/ADA-Transition-Plan  sidewalks
+https://www.apexnc.org/1865/Salem-Streetscape  sidewalks
+https://www.apexnc.org/2115/Apex-Natural-Heritage-Trail  greenways
+https://www.apexnc.org/1250/Bike-Apex  greenways
+https://www.apexnc.org/1734/Parks-Recreation-Greenways-Open-Space-Ma  parks
+https://www.apexnc.org/1162/2017-Parks-Bond  parks
+https://www.apexnc.org/710/Parks  parks
+https://www.apexnc.org/370/Public-Facilities-Projects  parks
+https://www.apexnc.org/2071/Stormwater-Projects  stormwater
+https://www.apexnc.org/2124/Capitata-Crossing-Stream-Restoration  stormwater
+https://www.apexnc.org/2105/Nature-Park-Stream-Restoration  stormwater
+https://www.apexnc.org/2159/Completed-Stormwater-Projects  stormwater
+https://www.apexnc.org/263/Stormwater-Engineering  stormwater
+https://www.apexnc.org/1256/Drainage-Issues-FAQs  stormwater
+https://www.apexnc.org/516/Stormwater-Control-Measures  stormwater
+https://www.apexnc.org/1621/Stormwater-Utility-Fee  stormwater
+https://www.apexnc.org/1872/Water-Sewer-Projects  utilities
+https://www.apexnc.org/1927/Elevated-Water-Storage-Tank  utilities
+https://www.apexnc.org/2011/Utilities-Master-Plans  utilities
+https://www.apexnc.org/201/GoApex-and-Regional-Transit  transit
+https://www.apexnc.org/1705/Transit-Plans  transit
+https://www.apexnc.org/193/Current-Projects  planning
+https://www.apexnc.org/1629/Downtown-Projects  planning
+https://www.apexnc.org/894/Capital-Improvement-Plan-CIP  planning
+https://www.apexnc.org/1792/Major-Projects-Expenditures  planning
+https://www.apexnc.org/600/Construction-Project-Involvement  planning
+https://www.apexnc.org/1860/Western-Big-Branch-Area-Plan  planning
+https://www.apexnc.org/1318/Downtown-Plan  planning
+https://www.apexnc.org/180/Planning  planning
+https://www.apexnc.org/1378/Maps-and-Plans  planning
