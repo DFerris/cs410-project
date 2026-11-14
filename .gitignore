@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# generated data (rebuild with the pipeline)
+data/raw/
+data/processed/
+indexes/
+results/
