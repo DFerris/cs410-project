@@ -1,0 +1,133 @@
+"""Command line interface: ``python -m locallens <command>`` (or ``locallens <command>``)."""
+
+from __future__ import annotations
+
+import argparse
+import textwrap
+from pathlib import Path
+
+from . import config
+
+
+def cmd_collect(a):
+    from .collect import crawl, import_manual, read_seeds
+    if a.manual:
+        import_manual()
+    if not a.manual or a.crawl:
+        seeds = read_seeds(Path(a.seeds))
+        if not seeds:
+            print(f"no seeds in {a.seeds}")
+        else:
+            print(crawl(seeds, follow_pdfs=a.follow_pdfs, max_pdfs_per_page=a.max_pdfs))
+
+
+def cmd_extract(a):
+    from .extract import extract_all
+    extract_all()
+
+
+def cmd_chunk(a):
+    from .chunk import chunk_all
+    chunk_all(size=a.size, overlap=a.overlap)
+
+
+def cmd_index(a):
+    from .search import build_indexes
+    build_indexes(model_name=a.model, dense=not a.no_dense)
+
+
+def cmd_build(a):
+    from .chunk import chunk_all
+    from .extract import extract_all
+    from .search import build_indexes
+    extract_all()
+    chunk_all(size=a.size, overlap=a.overlap)
+    build_indexes(model_name=a.model, dense=not a.no_dense)
+
+
+def cmd_search(a):
+    from .search import Searcher
+    s = Searcher(alpha=a.alpha)
+    for hit in s.search(a.query, a.method, a.k):
+        p = hit.passage
+        where = " > ".join(x for x in (p["title"], p.get("section")) if x)
+        print(f"\n[{hit.rank}] {hit.score:.4f}  {where}\n    {hit.link}")
+        print(textwrap.indent(textwrap.fill(p["text"][:a.chars], 96), "    "))
+
+
+def cmd_pool(a):
+    from .evaluate import build_pool, load_queries
+    from .search import Searcher
+    n = build_pool(Searcher(), load_queries(), depth=a.depth)
+    print(f"wrote {n} rows to eval/pool.csv — fill the relevance column with 0/1/2")
+
+
+def cmd_labels(a):
+    from .evaluate import import_labels
+    labeled, blank = import_labels()
+    print(f"imported {labeled} judgments into eval/qrels.tsv ({blank} rows still blank)")
+
+
+def cmd_evaluate(a):
+    from .evaluate import evaluate, format_table, load_qrels, load_queries
+    from .search import Searcher
+    summary = evaluate(Searcher(alpha=a.alpha), load_queries(), load_qrels(),
+                       ks=tuple(a.k), methods=a.methods)
+    print(format_table(summary))
+    print(f"\nwrote {config.RESULTS_DIR / 'summary.csv'} and per_query.csv")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="locallens", description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("collect", help="crawl seed URLs and/or import hand-saved documents")
+    p.add_argument("--seeds", default=str(config.SEEDS_FILE))
+    p.add_argument("--manual", action="store_true", help="import data/manual/manifest.csv")
+    p.add_argument("--crawl", action="store_true", help="with --manual, also crawl seeds")
+    p.add_argument("--follow-pdfs", action="store_true", help="also fetch PDFs linked from seed pages")
+    p.add_argument("--max-pdfs", type=int, default=10)
+    p.set_defaults(func=cmd_collect)
+
+    sub.add_parser("extract", help="raw files -> data/processed/documents.jsonl").set_defaults(func=cmd_extract)
+
+    def chunk_args(p):
+        p.add_argument("--size", type=int, default=config.PASSAGE_WORDS)
+        p.add_argument("--overlap", type=int, default=config.PASSAGE_OVERLAP)
+
+    def index_args(p):
+        p.add_argument("--model", default=config.DENSE_MODEL)
+        p.add_argument("--no-dense", action="store_true", help="BM25 only (no model download)")
+
+    p = sub.add_parser("chunk", help="documents -> passages.jsonl"); chunk_args(p); p.set_defaults(func=cmd_chunk)
+    p = sub.add_parser("index", help="build BM25 + dense indexes"); index_args(p); p.set_defaults(func=cmd_index)
+    p = sub.add_parser("build", help="extract + chunk + index"); chunk_args(p); index_args(p)
+    p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("search", help="query the index")
+    p.add_argument("query")
+    p.add_argument("-m", "--method", default="hybrid-rrf",
+                   choices=["bm25", "dense", "hybrid-rrf", "hybrid-linear"])
+    p.add_argument("-k", type=int, default=5)
+    p.add_argument("--alpha", type=float, default=0.5, help="dense weight for hybrid-linear")
+    p.add_argument("--chars", type=int, default=400)
+    p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("pool", help="write eval/pool.csv for relevance labeling")
+    p.add_argument("--depth", type=int, default=10)
+    p.set_defaults(func=cmd_pool)
+
+    sub.add_parser("labels", help="import labeled eval/pool.csv into eval/qrels.tsv").set_defaults(func=cmd_labels)
+
+    p = sub.add_parser("evaluate", help="compute metrics for every method")
+    p.add_argument("-k", type=int, nargs="+", default=[5, 10])
+    p.add_argument("--methods", nargs="+")
+    p.add_argument("--alpha", type=float, default=0.5)
+    p.set_defaults(func=cmd_evaluate)
+
+    a = ap.parse_args(argv)
+    a.func(a)
+
+
+if __name__ == "__main__":
+    main()
