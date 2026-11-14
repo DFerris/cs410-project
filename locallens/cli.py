@@ -10,6 +10,14 @@ from . import config
 
 
 def cmd_collect(a):
+    """``collect``: import the manual manifest and/or crawl the seed URLs.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .collect import crawl, import_manual, read_seeds
     if a.manual:
         import_manual()
@@ -22,21 +30,53 @@ def cmd_collect(a):
 
 
 def cmd_extract(a):
+    """``extract``: raw files -> ``documents.jsonl``.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .extract import extract_all
     extract_all()
 
 
 def cmd_chunk(a):
+    """``chunk``: ``documents.jsonl`` -> ``passages.jsonl``.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .chunk import chunk_all
     chunk_all(size=a.size, overlap=a.overlap)
 
 
 def cmd_index(a):
+    """``index``: build the BM25 and dense indexes.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .search import build_indexes
     build_indexes(model_name=a.model, dense=not a.no_dense)
 
 
 def cmd_build(a):
+    """``build``: run extract, chunk, and index in sequence.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .chunk import chunk_all
     from .extract import extract_all
     from .search import build_indexes
@@ -46,6 +86,14 @@ def cmd_build(a):
 
 
 def cmd_search(a):
+    """``search``: print ranked passages for a query.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .search import Searcher
     s = Searcher(alpha=a.alpha)
     for hit in s.search(a.query, a.method, a.k):
@@ -56,6 +104,14 @@ def cmd_search(a):
 
 
 def cmd_pool(a):
+    """``pool``: write ``eval/pool.csv`` for relevance labeling.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .evaluate import build_pool, load_queries
     from .search import Searcher
     n = build_pool(Searcher(), load_queries(), depth=a.depth)
@@ -63,12 +119,28 @@ def cmd_pool(a):
 
 
 def cmd_labels(a):
+    """``labels``: merge labeled ``eval/pool.csv`` into ``eval/qrels.tsv``.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .evaluate import import_labels
     labeled, blank = import_labels()
     print(f"imported {labeled} judgments into eval/qrels.tsv ({blank} rows still blank)")
 
 
 def cmd_evaluate(a):
+    """``evaluate``: print a metrics table and write CSVs to ``results/``.
+
+    Args:
+        a: Parsed command-line arguments.
+
+    Returns:
+        None.
+    """
     from .evaluate import evaluate, format_table, load_qrels, load_queries
     from .search import Searcher
     summary = evaluate(Searcher(alpha=a.alpha), load_queries(), load_qrels(),
@@ -78,6 +150,14 @@ def cmd_evaluate(a):
 
 
 def main(argv=None):
+    """Parse arguments and dispatch to a subcommand.
+
+    Args:
+        argv: Argument list; ``sys.argv[1:]`` when None.
+
+    Returns:
+        None.
+    """
     ap = argparse.ArgumentParser(prog="locallens", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -92,10 +172,26 @@ def main(argv=None):
     sub.add_parser("extract", help="raw files -> data/processed/documents.jsonl").set_defaults(func=cmd_extract)
 
     def chunk_args(p):
+        """Add the ``--size``/``--overlap`` options to a subparser.
+
+        Args:
+            p: The subparser.
+
+        Returns:
+            None.
+        """
         p.add_argument("--size", type=int, default=config.PASSAGE_WORDS)
         p.add_argument("--overlap", type=int, default=config.PASSAGE_OVERLAP)
 
     def index_args(p):
+        """Add the ``--model``/``--no-dense`` options to a subparser.
+
+        Args:
+            p: The subparser.
+
+        Returns:
+            None.
+        """
         p.add_argument("--model", default=config.DENSE_MODEL)
         p.add_argument("--no-dense", action="store_true", help="BM25 only (no model download)")
 

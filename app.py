@@ -14,10 +14,30 @@ st.set_page_config(page_title="LocalLens", page_icon="🔎", layout="wide")
 
 @st.cache_resource(show_spinner="Loading indexes…")
 def get_searcher(alpha: float) -> Searcher:
+    """Load the searcher once per process (cached by Streamlit).
+
+    Args:
+        alpha: Dense weight for hybrid-linear. Changing it reloads the searcher.
+
+    Returns:
+        A :class:`~locallens.search.Searcher`.
+    """
     return Searcher(alpha=alpha)
 
 
 def highlight(text: str, query: str) -> str:
+    """HTML-escape a passage and wrap query terms in ``<mark>``.
+
+    Matches any word starting with a query term, so "greenway" also highlights
+    "greenways". Stopwords and terms of 2 or fewer characters are ignored.
+
+    Args:
+        text: Passage text.
+        query: The user's query.
+
+    Returns:
+        Safe HTML.
+    """
     terms = [t for t in re.findall(r"[a-z0-9]+", query.lower()) if t not in STOPWORDS and len(t) > 2]
     out = html.escape(text)
     if terms:
@@ -53,6 +73,15 @@ query = st.text_input("Ask about roads, greenways, sidewalks, parks, drainage, c
 
 
 def render(hits, q):
+    """Display a list of search results.
+
+    Args:
+        hits: :class:`~locallens.search.Hit` objects to show.
+        q: The query, used for highlighting.
+
+    Returns:
+        None.
+    """
     if not hits:
         st.info("No matching passages.")
     for h in hits:
