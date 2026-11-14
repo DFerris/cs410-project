@@ -16,6 +16,16 @@ from .textutil import read_jsonl, write_jsonl
 
 
 def _windows(words: list[str], size: int, overlap: int) -> Iterable[list[str]]:
+    """Yield overlapping windows over a sequence.
+
+    Args:
+        words: The sequence to window (any list).
+        size: Maximum window length.
+        overlap: Number of items shared by consecutive windows.
+
+    Yields:
+        Slices of ``words``; the last window always reaches the end.
+    """
     step = max(1, size - overlap)
     for start in range(0, len(words), step):
         yield words[start:start + size]
@@ -26,6 +36,19 @@ def _windows(words: list[str], size: int, overlap: int) -> Iterable[list[str]]:
 def chunk_document(doc: dict, size: int = config.PASSAGE_WORDS,
                    overlap: int = config.PASSAGE_OVERLAP) -> list[dict]:
     # group consecutive blocks that share a section into runs of (word, page)
+    """Split one extracted document into passages.
+
+    Args:
+        doc: A document dict from ``documents.jsonl`` with keys ``doc_id``,
+            ``title``, ``url``, ``blocks`` and optionally ``category``.
+        size: Target passage length in words.
+        overlap: Words shared between consecutive passages within a section.
+
+    Returns:
+        A list of passage dicts with keys ``passage_id`` (``<doc_id>-NNNN``),
+        ``doc_id``, ``title``, ``url``, ``category``, ``section``,
+        ``page_start``, ``page_end`` (None for HTML), and ``text``.
+    """
     runs: list[tuple[str, list[tuple[str, int | None]]]] = []
     for b in doc["blocks"]:
         tagged = [(w, b["page"]) for w in b["text"].split()]
@@ -53,7 +76,15 @@ def chunk_document(doc: dict, size: int = config.PASSAGE_WORDS,
 
 
 def source_link(p: dict) -> str:
-    """Link to the original document, jumping to the page for PDFs."""
+    """Build the link shown for a search result.
+
+    Args:
+        p: A passage dict.
+
+    Returns:
+        The source URL, with ``#page=N`` appended for PDF passages so the
+        browser opens the right page.
+    """
     if p.get("page_start"):
         return f"{p['url']}#page={p['page_start']}"
     return p["url"]
@@ -62,6 +93,18 @@ def source_link(p: dict) -> str:
 def chunk_all(docs_path: Path = config.DOCUMENTS_FILE, out: Path = config.PASSAGES_FILE,
               size: int = config.PASSAGE_WORDS, overlap: int = config.PASSAGE_OVERLAP,
               log=print) -> int:
+    """Chunk every document in ``documents.jsonl`` into ``passages.jsonl``.
+
+    Args:
+        docs_path: Input ``documents.jsonl``.
+        out: Output ``passages.jsonl`` (overwritten).
+        size: Target passage length in words.
+        overlap: Words shared between consecutive passages.
+        log: Function called with progress messages.
+
+    Returns:
+        The number of passages written.
+    """
     passages = [p for d in read_jsonl(docs_path) for p in chunk_document(d, size, overlap)]
     n = write_jsonl(out, passages)
     log(f"wrote {n} passages -> {out}")

@@ -29,20 +29,51 @@ from . import config
 
 
 def doc_id_for(url: str) -> str:
+    """Derive a stable document id from a URL.
+
+    Args:
+        url: The document's canonical source URL.
+
+    Returns:
+        The first 12 hex characters of the URL's SHA-1 hash.
+    """
     return hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
 
 
 def _now() -> str:
+    """Current UTC time for provenance metadata.
+
+    Returns:
+        An ISO-8601 timestamp with second precision, e.g. ``2026-11-13T22:40:00+00:00``.
+    """
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def _kind(content_type: str, url: str) -> str:
+    """Decide whether a fetched resource is a PDF or an HTML page.
+
+    Args:
+        content_type: The response's ``Content-Type`` header (may be empty).
+        url: The resource URL, used as a fallback via its ``.pdf`` extension.
+
+    Returns:
+        ``"pdf"`` or ``"html"``.
+    """
     if "pdf" in content_type.lower() or urlparse(url).path.lower().endswith(".pdf"):
         return "pdf"
     return "html"
 
 
 def load_meta(path: Path = config.RAW_META) -> dict[str, dict]:
+    """Load the raw-document metadata store.
+
+    Args:
+        path: Path to ``meta.jsonl``.
+
+    Returns:
+        A dict mapping ``doc_id`` to its metadata row, or an empty dict if the
+        file does not exist.
+    """
     if not path.exists():
         return {}
     with open(path, encoding="utf-8") as f:
@@ -51,6 +82,15 @@ def load_meta(path: Path = config.RAW_META) -> dict[str, dict]:
 
 
 def save_meta(meta: dict[str, dict], path: Path = config.RAW_META) -> None:
+    """Write the raw-document metadata store, replacing the existing file.
+
+    Args:
+        meta: Dict mapping ``doc_id`` to its metadata row.
+        path: Path to ``meta.jsonl``.
+
+    Returns:
+        None.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         for row in meta.values():
@@ -58,7 +98,16 @@ def save_meta(meta: dict[str, dict], path: Path = config.RAW_META) -> None:
 
 
 def read_seeds(path: Path = config.SEEDS_FILE) -> list[tuple[str, str]]:
-    """Seed file: one ``URL [category]`` per line; ``#`` starts a comment."""
+    """Parse the crawler seed file.
+
+    Each non-comment line is ``URL [category]``; text after ``#`` is ignored.
+
+    Args:
+        path: Path to the seed file.
+
+    Returns:
+        A list of ``(url, category)`` tuples; category is ``""`` when omitted.
+    """
     seeds = []
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.split("#", 1)[0].strip()
@@ -79,11 +128,27 @@ class PoliteSession:
     _last_hit: dict[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        """Create the underlying HTTP session and set the User-Agent header.
+
+        Returns:
+            None.
+        """
         self.http = requests.Session()
         self.http.headers["User-Agent"] = self.user_agent
 
     def _robots_for(self, url: str) -> urllib.robotparser.RobotFileParser | None:
-        """Return a parser, or None meaning 'host refuses us entirely'."""
+        """Fetch and cache the robots.txt rules for a URL's host.
+
+        A 401/403/5xx response or a network error is treated as "this host refuses
+        crawlers" (more conservative than RFC 9309, which allows crawling on 4xx).
+        A 404 or other 4xx means there are no restrictions.
+
+        Args:
+            url: Any URL on the host to check.
+
+        Returns:
+            A parsed ``RobotFileParser``, or None if the host refuses us entirely.
+        """
         p = urlparse(url)
         host = f"{p.scheme}://{p.netloc}"
         if host not in self._robots:
@@ -105,10 +170,28 @@ class PoliteSession:
         return self._robots[host]
 
     def allowed(self, url: str) -> bool:
+        """Check whether robots.txt permits our User-Agent to fetch a URL.
+
+        Args:
+            url: The URL to check.
+
+        Returns:
+            True if fetching is allowed; False if disallowed or the host refuses crawlers.
+        """
         rp = self._robots_for(url)
         return rp is not None and rp.can_fetch(self.user_agent, url)
 
     def _wait(self, url: str) -> None:
+        """Sleep until enough time has passed since the last request to this host.
+
+        The delay is the larger of ``min_delay`` and the host's robots.txt Crawl-delay.
+
+        Args:
+            url: The URL about to be requested.
+
+        Returns:
+            None.
+        """
         host = urlparse(url).netloc
         rp = self._robots.get(f"{urlparse(url).scheme}://{host}")
         delay = self.min_delay
@@ -120,6 +203,18 @@ class PoliteSession:
         self._last_hit[host] = time.monotonic()
 
     def get(self, url: str) -> requests.Response | None:
+        """Fetch a URL, but only if robots.txt allows it, after the per-host delay.
+
+        Args:
+            url: The URL to fetch.
+
+        Returns:
+            The ``requests.Response`` (any status code), or None if the fetch is
+            not allowed.
+
+        Raises:
+            requests.RequestException: On network errors or timeouts.
+        """
         if not self.allowed(url):
             return None
         self._wait(url)
@@ -127,6 +222,15 @@ class PoliteSession:
 
 
 def _linked_pdfs(html: str, base_url: str) -> list[str]:
+    """Find PDF links on an HTML page.
+
+    Args:
+        html: The page's HTML source.
+        base_url: The page URL, used to resolve relative links.
+
+    Returns:
+        Absolute PDF URLs without fragments, de-duplicated, in page order.
+    """
     soup = BeautifulSoup(html, "lxml")
     out = []
     for a in soup.find_all("a", href=True):
@@ -144,7 +248,23 @@ def crawl(
     raw_dir: Path = config.RAW_DIR,
     log=print,
 ) -> dict[str, int]:
-    """Download seeds (and optionally linked PDFs). Already-collected URLs are skipped."""
+    """Download seed URLs (and optionally the PDFs they link to) into the raw store.
+
+    URLs already present in ``meta.jsonl`` are skipped, so the crawl can be
+    resumed. Metadata is saved after each successful download.
+
+    Args:
+        seeds: ``(url, category)`` pairs, e.g. from :func:`read_seeds`.
+        follow_pdfs: If True, also queue PDFs linked from each seed HTML page
+            (one level deep only).
+        max_pdfs_per_page: Maximum number of linked PDFs to queue per seed page.
+        session: HTTP client to use; a new :class:`PoliteSession` by default.
+        raw_dir: Directory to store downloaded files and ``meta.jsonl``.
+        log: Function called with progress messages.
+
+    Returns:
+        Counts with keys ``fetched``, ``skipped_existing``, ``disallowed``, ``failed``.
+    """
     session = session or PoliteSession()
     raw_dir.mkdir(parents=True, exist_ok=True)
     meta_path = raw_dir / "meta.jsonl"
@@ -196,7 +316,19 @@ def import_manual(
     raw_dir: Path = config.RAW_DIR,
     log=print,
 ) -> int:
-    """Copy hand-saved files listed in manifest.csv into the raw store."""
+    """Copy hand-saved documents listed in ``manifest.csv`` into the raw store.
+
+    The manifest columns are ``file,url,title,category``; ``file`` is relative to
+    ``<manual_dir>/files``. Rows whose file is missing are logged and skipped.
+
+    Args:
+        manual_dir: Directory containing ``manifest.csv`` and ``files/``.
+        raw_dir: Directory to copy files into and record in ``meta.jsonl``.
+        log: Function called with progress messages.
+
+    Returns:
+        The number of documents imported (0 if there is no manifest).
+    """
     manifest = manual_dir / "manifest.csv"
     if not manifest.exists():
         log(f"no manifest at {manifest}")

@@ -28,7 +28,18 @@ _stemmer = PorterStemmer()
 
 
 def normalize(text: str) -> str:
-    """NFKC-normalize, join hyphenated line breaks, collapse whitespace."""
+    """Clean raw extracted text so every stage sees consistent input.
+
+    Applies Unicode NFKC normalization, removes soft hyphens, re-joins words
+    hyphenated across line breaks, collapses runs of spaces, strips each line, and
+    limits blank lines to one.
+
+    Args:
+        text: Raw text from an HTML element or PDF page.
+
+    Returns:
+        The normalized text, with leading/trailing whitespace removed.
+    """
     text = unicodedata.normalize("NFKC", text)
     text = text.replace("­", "")  # soft hyphen
     text = _HYPHEN_BREAK.sub(r"\1\2", text)
@@ -38,7 +49,17 @@ def normalize(text: str) -> str:
 
 
 def tokenize(text: str, stem: bool = True, drop_stopwords: bool = True) -> list[str]:
-    """Lowercase word tokens for lexical retrieval."""
+    """Split text into lowercase word tokens for lexical (BM25) retrieval.
+
+    Args:
+        text: Text to tokenize.
+        stem: If True, reduce each token with the Porter stemmer
+            (e.g. "greenways" -> "greenway").
+        drop_stopwords: If True, remove common English words in ``STOPWORDS``.
+
+    Returns:
+        Tokens in their original order. Numbers are kept as tokens.
+    """
     tokens = _TOKEN.findall(text.lower())
     if drop_stopwords:
         tokens = [t for t in tokens if t not in STOPWORDS]
@@ -48,6 +69,14 @@ def tokenize(text: str, stem: bool = True, drop_stopwords: bool = True) -> list[
 
 
 def read_jsonl(path: Path) -> Iterator[dict]:
+    """Lazily read a JSON Lines file, skipping blank lines.
+
+    Args:
+        path: Path to a ``.jsonl`` file.
+
+    Yields:
+        One decoded JSON object (dict) per non-empty line.
+    """
     with open(path, encoding="utf-8") as f:
         for line in f:
             if line.strip():
@@ -55,6 +84,17 @@ def read_jsonl(path: Path) -> Iterator[dict]:
 
 
 def write_jsonl(path: Path, rows: Iterable[dict]) -> int:
+    """Write rows to a JSON Lines file, creating parent directories as needed.
+
+    Overwrites any existing file. Non-ASCII characters are written as-is.
+
+    Args:
+        path: Destination ``.jsonl`` file.
+        rows: Iterable of JSON-serializable dicts.
+
+    Returns:
+        The number of rows written.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     n = 0
     with open(path, "w", encoding="utf-8") as f:

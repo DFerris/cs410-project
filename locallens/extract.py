@@ -27,6 +27,14 @@ TEXT_TAGS = HEADINGS | {"p", "li", "td", "th", "dd", "dt", "blockquote", "pre", 
 
 
 def _is_boilerplate(tag) -> bool:
+    """Guess whether an element is navigation, a banner, or other page chrome.
+
+    Args:
+        tag: A BeautifulSoup element.
+
+    Returns:
+        True if its id, class, or role contains a hint from ``BOILERPLATE_HINTS``.
+    """
     if tag.attrs is None:
         return False
     attrs = " ".join([tag.get("id") or "", *(tag.get("class") or []), tag.get("role") or ""]).lower()
@@ -34,6 +42,20 @@ def _is_boilerplate(tag) -> bool:
 
 
 def extract_html(raw: bytes) -> tuple[str, list[dict]]:
+    """Extract the title and main-content text blocks from an HTML page.
+
+    Removes scripts, nav, headers, footers, and other page chrome, then walks the
+    ``<main>``/``<article>`` element (or ``<body>``). Each paragraph, list item,
+    or table cell becomes one block. The nearest preceding h2-h4 heading is
+    recorded as the block's section; the h1 is used as the title.
+
+    Args:
+        raw: The HTML file's bytes.
+
+    Returns:
+        A ``(title, blocks)`` tuple. ``title`` may be empty; each block is a dict
+        ``{"text": str, "section": str, "page": None}``.
+    """
     soup = BeautifulSoup(raw, "lxml")
     title = ""
     if soup.title and soup.title.string:
@@ -65,6 +87,19 @@ def extract_html(raw: bytes) -> tuple[str, list[dict]]:
 
 
 def extract_pdf(path: Path) -> tuple[str, list[dict]]:
+    """Extract the title and paragraph blocks from a PDF.
+
+    Paragraphs are split on blank lines within each page, and hard line wraps
+    are joined. Scanned PDFs without a text layer produce no blocks.
+
+    Args:
+        path: Path to the PDF file.
+
+    Returns:
+        A ``(title, blocks)`` tuple. The title comes from PDF metadata, falling
+        back to the first 120 characters of text. Each block is a dict
+        ``{"text": str, "section": "", "page": int}`` with 1-based page numbers.
+    """
     reader = PdfReader(str(path))
     title = ""
     if reader.metadata and reader.metadata.title:
@@ -86,6 +121,19 @@ def extract_pdf(path: Path) -> tuple[str, list[dict]]:
 
 
 def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FILE, log=print) -> int:
+    """Extract every document in the raw store into ``documents.jsonl``.
+
+    Documents that fail to parse or yield no text are logged and skipped. A
+    title from the manual manifest takes precedence over the extracted one.
+
+    Args:
+        raw_dir: Directory containing raw files and ``meta.jsonl``.
+        out: Output ``documents.jsonl`` path (overwritten).
+        log: Function called with progress messages.
+
+    Returns:
+        The number of documents written.
+    """
     meta = load_meta(raw_dir / "meta.jsonl")
     docs = []
     for m in meta.values():
