@@ -27,7 +27,10 @@ class DenseRetriever:
     def model(self):
         if self._model is None:
             from sentence_transformers import SentenceTransformer  # slow import
-            self._model = SentenceTransformer(self.model_name)
+            try:  # use the cached copy without contacting the Hub
+                self._model = SentenceTransformer(self.model_name, local_files_only=True)
+            except OSError:
+                self._model = SentenceTransformer(self.model_name)
         return self._model
 
     def _encode(self, texts: list[str], batch_size: int = 64, progress: bool = False) -> np.ndarray:
