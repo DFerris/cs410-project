@@ -46,9 +46,10 @@ def load_qrels(path: Path = QRELS_FILE) -> dict[str, dict[str, int]]:
 
 
 def build_pool(searcher, queries: dict[str, str], depth: int = 10,
-               out: Path = POOL_FILE, seed: int = 410) -> int:
+               out: Path = POOL_FILE, seed: int = 410, qrels_path: Path = QRELS_FILE) -> int:
     from .chunk import source_link
-    existing = load_qrels()
+    existing = load_qrels(qrels_path)
+    by_id = {p["passage_id"]: p for p in searcher.passages}
     rows = []
     for qid, query in queries.items():
         pids = []
@@ -57,7 +58,6 @@ def build_pool(searcher, queries: dict[str, str], depth: int = 10,
                 if hit.passage["passage_id"] not in pids:
                     pids.append(hit.passage["passage_id"])
         random.Random(f"{seed}-{qid}").shuffle(pids)
-        by_id = {p["passage_id"]: p for p in searcher.passages}
         for pid in pids:
             p = by_id[pid]
             prev = existing.get(qid, {}).get(pid)
