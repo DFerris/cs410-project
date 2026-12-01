@@ -1,0 +1,22 @@
+[project]
+name = "locallens"
+version = "0.1.0"
+description = "Ranked retrieval over Holly Springs and Apex, NC infrastructure and development documents"
+requires-python = ">=3.10"
+dependencies = [
+  "requests>=2.31", "beautifulsoup4>=4.12", "lxml>=5.0", "pypdf>=4.0",
+  "nltk>=3.8", "numpy>=1.26", "sentence-transformers>=3.0",
+]
+
+[project.optional-dependencies]
+demo = ["streamlit>=1.35"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+locallens = "locallens.cli:main"
+
+[tool.setuptools]
+packages = ["locallens", "locallens.retrieval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -8,3 +8,6 @@ data/raw/
 data/processed/
 indexes/
 results/
+*.egg-info/
+crawl.log
+build.log
