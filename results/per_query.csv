@@ -1,0 +1,101 @@
+method,query_id,query,MRR,P@5,nDCG@5,R@5,judged@5,P@10,nDCG@10,R@10,judged@10
+bm25,q01,when will the Holly Springs Road widening be finished,1.0000,1.0000,0.5958,0.3125,1.0000,0.9000,0.7550,0.5625,1.0000
+bm25,q02,is Avent Ferry Road being widened,1.0000,0.6000,1.0000,1.0000,1.0000,0.3000,1.0000,1.0000,1.0000
+bm25,q03,Apex Peakway construction schedule,1.0000,0.6000,0.5414,0.4286,1.0000,0.5000,0.5845,0.7143,1.0000
+bm25,q04,new greenway connections planned in Holly Springs,1.0000,0.6000,0.3264,0.2500,1.0000,0.3000,0.2588,0.2500,1.0000
+bm25,q05,sidewalk projects near schools in Apex,1.0000,0.8000,0.6131,0.2857,1.0000,0.9000,0.7489,0.6429,1.0000
+bm25,q06,which parks are getting improvements from the parks bond,0.3333,0.2000,0.1010,0.2000,1.0000,0.2000,0.1684,0.4000,1.0000
+bm25,q07,plans for a new park near Avent Ferry and Rex Road,0.3333,0.4000,0.4367,0.6667,1.0000,0.3000,0.5932,1.0000,1.0000
+bm25,q08,stream restoration projects,1.0000,1.0000,0.8869,0.4167,1.0000,1.0000,0.9266,0.8333,1.0000
+bm25,q09,who do I contact about flooding or drainage in my yard,1.0000,0.2000,0.2021,0.1667,1.0000,0.2000,0.3900,0.3333,1.0000
+bm25,q10,stormwater utility fee on my bill,1.0000,1.0000,0.5182,0.5000,1.0000,0.7000,0.5051,0.7000,1.0000
+bm25,q11,new traffic signals being installed,1.0000,0.8000,0.5188,0.3636,1.0000,0.9000,0.7084,0.8182,1.0000
+bm25,q12,roundabout traffic pattern questions,1.0000,0.6000,0.7991,0.7500,1.0000,0.4000,0.8513,1.0000,1.0000
+bm25,q13,pedestrian crossing on the Middle Creek greenway,1.0000,0.8000,0.8539,0.4000,1.0000,0.7000,0.8119,0.7000,1.0000
+bm25,q14,how are transportation projects prioritized and funded,1.0000,1.0000,0.7600,0.3333,1.0000,1.0000,0.7844,0.6667,1.0000
+bm25,q15,bus or transit service options,1.0000,1.0000,0.6863,0.3333,1.0000,0.8000,0.7341,0.5333,1.0000
+bm25,q16,water and sewer line expansion projects,1.0000,1.0000,1.0000,0.2500,1.0000,1.0000,1.0000,0.5000,1.0000
+bm25,q17,downtown streetscape and parking changes,1.0000,1.0000,0.4208,0.2381,1.0000,0.8000,0.4845,0.3810,1.0000
+bm25,q18,how do I request traffic calming on my street,1.0000,1.0000,0.8573,0.4167,1.0000,1.0000,0.9408,0.8333,1.0000
+bm25,q19,street resurfacing and sidewalk repair,1.0000,1.0000,0.6725,0.2941,1.0000,0.8000,0.6222,0.4706,1.0000
+bm25,q20,parks recreation and greenways master plan goals,1.0000,1.0000,0.8869,0.2500,1.0000,1.0000,0.9266,0.5000,1.0000
+bm25,q21,bike lanes and biking routes,1.0000,1.0000,1.0000,0.2273,1.0000,1.0000,0.9477,0.4545,1.0000
+bm25,q22,NCDOT road projects in Apex,1.0000,1.0000,0.9026,0.2500,1.0000,1.0000,0.9368,0.5000,1.0000
+bm25,q23,long range comprehensive plan for growth,1.0000,1.0000,0.6765,0.2381,1.0000,1.0000,0.6996,0.4762,1.0000
+bm25,q24,ADA accessibility improvements for sidewalks and curb ramps,1.0000,1.0000,0.7995,0.2778,1.0000,1.0000,0.7833,0.5556,1.0000
+bm25,q25,new water tower construction,0.5000,0.6000,0.5296,0.2143,1.0000,0.6000,0.6051,0.4286,1.0000
+dense,q01,when will the Holly Springs Road widening be finished,1.0000,1.0000,0.7979,0.3125,1.0000,1.0000,0.8472,0.6250,1.0000
+dense,q02,is Avent Ferry Road being widened,1.0000,0.6000,0.8146,1.0000,1.0000,0.3000,0.8146,1.0000,1.0000
+dense,q03,Apex Peakway construction schedule,0.2500,0.2000,0.0870,0.1429,1.0000,0.2000,0.1277,0.2857,1.0000
+dense,q04,new greenway connections planned in Holly Springs,1.0000,0.6000,0.5418,0.2500,1.0000,0.7000,0.6106,0.5833,1.0000
+dense,q05,sidewalk projects near schools in Apex,0.5000,0.8000,0.5635,0.2857,1.0000,0.8000,0.6383,0.5714,1.0000
+dense,q06,which parks are getting improvements from the parks bond,0.2000,0.2000,0.0782,0.2000,1.0000,0.3000,0.3615,0.6000,1.0000
+dense,q07,plans for a new park near Avent Ferry and Rex Road,1.0000,0.4000,0.6714,0.6667,1.0000,0.3000,0.8278,1.0000,1.0000
+dense,q08,stream restoration projects,1.0000,1.0000,0.9026,0.4167,1.0000,0.7000,0.7285,0.5833,1.0000
+dense,q09,who do I contact about flooding or drainage in my yard,1.0000,1.0000,0.7979,0.8333,1.0000,0.6000,0.8011,1.0000,1.0000
+dense,q10,stormwater utility fee on my bill,1.0000,1.0000,0.7995,0.5000,1.0000,0.7000,0.8072,0.7000,1.0000
+dense,q11,new traffic signals being installed,1.0000,0.8000,0.4054,0.3636,1.0000,0.6000,0.4963,0.5455,1.0000
+dense,q12,roundabout traffic pattern questions,0.5000,0.6000,0.5208,0.7500,1.0000,0.3000,0.5208,0.7500,1.0000
+dense,q13,pedestrian crossing on the Middle Creek greenway,0.5000,0.8000,0.6608,0.4000,1.0000,0.8000,0.7361,0.8000,1.0000
+dense,q14,how are transportation projects prioritized and funded,1.0000,0.4000,0.5531,0.1333,1.0000,0.6000,0.5633,0.4000,1.0000
+dense,q15,bus or transit service options,1.0000,0.8000,0.3214,0.2667,1.0000,0.8000,0.4796,0.5333,1.0000
+dense,q16,water and sewer line expansion projects,1.0000,1.0000,0.7699,0.2500,1.0000,1.0000,0.8507,0.5000,1.0000
+dense,q17,downtown streetscape and parking changes,1.0000,1.0000,0.9125,0.2381,1.0000,0.9000,0.8770,0.4286,1.0000
+dense,q18,how do I request traffic calming on my street,1.0000,0.8000,0.5453,0.3333,1.0000,0.9000,0.7452,0.7500,1.0000
+dense,q19,street resurfacing and sidewalk repair,1.0000,1.0000,0.6765,0.2941,1.0000,0.9000,0.7670,0.5294,1.0000
+dense,q20,parks recreation and greenways master plan goals,1.0000,0.8000,0.4027,0.2000,1.0000,0.8000,0.4449,0.4000,1.0000
+dense,q21,bike lanes and biking routes,1.0000,1.0000,0.7739,0.2273,1.0000,1.0000,0.8010,0.4545,1.0000
+dense,q22,NCDOT road projects in Apex,1.0000,1.0000,0.7600,0.2500,1.0000,1.0000,0.7576,0.5000,1.0000
+dense,q23,long range comprehensive plan for growth,1.0000,0.6000,0.3757,0.1429,1.0000,0.6000,0.4116,0.2857,1.0000
+dense,q24,ADA accessibility improvements for sidewalks and curb ramps,1.0000,1.0000,0.8869,0.2778,1.0000,1.0000,0.7938,0.5556,1.0000
+dense,q25,new water tower construction,0.5000,0.4000,0.2705,0.1429,1.0000,0.6000,0.2950,0.4286,1.0000
+hybrid-rrf,q01,when will the Holly Springs Road widening be finished,1.0000,1.0000,1.0000,0.3125,1.0000,1.0000,1.0000,0.6250,1.0000
+hybrid-rrf,q02,is Avent Ferry Road being widened,1.0000,0.6000,0.9514,1.0000,1.0000,0.3000,0.9514,1.0000,1.0000
+hybrid-rrf,q03,Apex Peakway construction schedule,1.0000,0.4000,0.5846,0.2857,1.0000,0.3000,0.5644,0.4286,1.0000
+hybrid-rrf,q04,new greenway connections planned in Holly Springs,1.0000,1.0000,0.7896,0.4167,1.0000,0.7000,0.8117,0.5833,1.0000
+hybrid-rrf,q05,sidewalk projects near schools in Apex,1.0000,1.0000,0.9125,0.3571,1.0000,0.8000,0.8102,0.5714,1.0000
+hybrid-rrf,q06,which parks are getting improvements from the parks bond,0.2500,0.2000,0.0870,0.2000,1.0000,0.1000,0.0870,0.2000,1.0000
+hybrid-rrf,q07,plans for a new park near Avent Ferry and Rex Road,0.3333,0.4000,0.4367,0.6667,1.0000,0.3000,0.6039,1.0000,1.0000
+hybrid-rrf,q08,stream restoration projects,1.0000,1.0000,0.9026,0.4167,1.0000,1.0000,0.9368,0.8333,1.0000
+hybrid-rrf,q09,who do I contact about flooding or drainage in my yard,1.0000,0.6000,0.6856,0.5000,1.0000,0.4000,0.6991,0.6667,1.0000
+hybrid-rrf,q10,stormwater utility fee on my bill,1.0000,1.0000,0.5635,0.5000,1.0000,0.9000,0.7854,0.9000,1.0000
+hybrid-rrf,q11,new traffic signals being installed,1.0000,0.8000,0.4125,0.3636,1.0000,0.8000,0.6707,0.7273,1.0000
+hybrid-rrf,q12,roundabout traffic pattern questions,0.5000,0.6000,0.5603,0.7500,1.0000,0.4000,0.7170,1.0000,1.0000
+hybrid-rrf,q13,pedestrian crossing on the Middle Creek greenway,1.0000,0.8000,0.7860,0.4000,1.0000,0.7000,0.7558,0.7000,1.0000
+hybrid-rrf,q14,how are transportation projects prioritized and funded,1.0000,0.8000,0.5029,0.2667,1.0000,0.9000,0.6591,0.6000,1.0000
+hybrid-rrf,q15,bus or transit service options,1.0000,0.8000,0.4590,0.2667,1.0000,0.8000,0.5848,0.5333,1.0000
+hybrid-rrf,q16,water and sewer line expansion projects,1.0000,1.0000,1.0000,0.2500,1.0000,1.0000,0.9537,0.5000,1.0000
+hybrid-rrf,q17,downtown streetscape and parking changes,1.0000,1.0000,0.9026,0.2381,1.0000,1.0000,0.7980,0.4762,1.0000
+hybrid-rrf,q18,how do I request traffic calming on my street,1.0000,1.0000,0.8573,0.4167,1.0000,0.9000,0.8609,0.7500,1.0000
+hybrid-rrf,q19,street resurfacing and sidewalk repair,1.0000,1.0000,0.7443,0.2941,1.0000,1.0000,0.8512,0.5882,1.0000
+hybrid-rrf,q20,parks recreation and greenways master plan goals,1.0000,1.0000,0.6608,0.2500,1.0000,1.0000,0.7276,0.5000,1.0000
+hybrid-rrf,q21,bike lanes and biking routes,1.0000,1.0000,0.6608,0.2273,1.0000,1.0000,0.7799,0.4545,1.0000
+hybrid-rrf,q22,NCDOT road projects in Apex,1.0000,1.0000,0.9026,0.2500,1.0000,1.0000,0.8845,0.5000,1.0000
+hybrid-rrf,q23,long range comprehensive plan for growth,1.0000,1.0000,0.5734,0.2381,1.0000,1.0000,0.5354,0.4762,1.0000
+hybrid-rrf,q24,ADA accessibility improvements for sidewalks and curb ramps,1.0000,1.0000,1.0000,0.2778,1.0000,1.0000,0.9069,0.5556,1.0000
+hybrid-rrf,q25,new water tower construction,1.0000,0.8000,0.6730,0.2857,1.0000,0.8000,0.6776,0.5714,1.0000
+hybrid-linear,q01,when will the Holly Springs Road widening be finished,1.0000,1.0000,1.0000,0.3125,1.0000,1.0000,1.0000,0.6250,1.0000
+hybrid-linear,q02,is Avent Ferry Road being widened,1.0000,0.6000,1.0000,1.0000,1.0000,0.3000,1.0000,1.0000,1.0000
+hybrid-linear,q03,Apex Peakway construction schedule,1.0000,0.6000,0.5414,0.4286,1.0000,0.3000,0.4751,0.4286,1.0000
+hybrid-linear,q04,new greenway connections planned in Holly Springs,1.0000,0.8000,0.6534,0.3333,1.0000,0.6000,0.6362,0.5000,1.0000
+hybrid-linear,q05,sidewalk projects near schools in Apex,1.0000,0.8000,0.7665,0.2857,1.0000,0.9000,0.8484,0.6429,1.0000
+hybrid-linear,q06,which parks are getting improvements from the parks bond,0.5000,0.2000,0.1275,0.2000,1.0000,0.1000,0.1275,0.2000,1.0000
+hybrid-linear,q07,plans for a new park near Avent Ferry and Rex Road,0.3333,0.4000,0.4367,0.6667,1.0000,0.3000,0.6039,1.0000,1.0000
+hybrid-linear,q08,stream restoration projects,1.0000,1.0000,0.8869,0.4167,1.0000,1.0000,0.9266,0.8333,1.0000
+hybrid-linear,q09,who do I contact about flooding or drainage in my yard,1.0000,0.6000,0.6856,0.5000,1.0000,0.3000,0.6396,0.5000,1.0000
+hybrid-linear,q10,stormwater utility fee on my bill,1.0000,1.0000,0.5438,0.5000,1.0000,0.9000,0.7730,0.9000,1.0000
+hybrid-linear,q11,new traffic signals being installed,1.0000,1.0000,0.5994,0.4545,1.0000,0.8000,0.6806,0.7273,1.0000
+hybrid-linear,q12,roundabout traffic pattern questions,1.0000,0.6000,0.7226,0.7500,1.0000,0.4000,0.8692,1.0000,1.0000
+hybrid-linear,q13,pedestrian crossing on the Middle Creek greenway,1.0000,0.8000,0.8304,0.4000,1.0000,0.7000,0.7945,0.7000,1.0000
+hybrid-linear,q14,how are transportation projects prioritized and funded,1.0000,1.0000,0.7021,0.3333,1.0000,0.9000,0.7144,0.6000,1.0000
+hybrid-linear,q15,bus or transit service options,1.0000,0.8000,0.4469,0.2667,1.0000,0.8000,0.5113,0.5333,1.0000
+hybrid-linear,q16,water and sewer line expansion projects,1.0000,1.0000,1.0000,0.2500,1.0000,1.0000,0.9537,0.5000,1.0000
+hybrid-linear,q17,downtown streetscape and parking changes,1.0000,1.0000,0.6312,0.2381,1.0000,1.0000,0.6676,0.4762,1.0000
+hybrid-linear,q18,how do I request traffic calming on my street,1.0000,1.0000,0.7699,0.4167,1.0000,0.9000,0.8481,0.7500,1.0000
+hybrid-linear,q19,street resurfacing and sidewalk repair,1.0000,1.0000,0.7896,0.2941,1.0000,1.0000,0.8897,0.5882,1.0000
+hybrid-linear,q20,parks recreation and greenways master plan goals,1.0000,1.0000,0.6312,0.2500,1.0000,1.0000,0.7144,0.5000,1.0000
+hybrid-linear,q21,bike lanes and biking routes,1.0000,1.0000,0.6765,0.2273,1.0000,1.0000,0.7901,0.4545,1.0000
+hybrid-linear,q22,NCDOT road projects in Apex,1.0000,1.0000,0.8869,0.2500,1.0000,1.0000,0.8744,0.5000,1.0000
+hybrid-linear,q23,long range comprehensive plan for growth,1.0000,1.0000,0.6312,0.2381,1.0000,1.0000,0.7118,0.4762,1.0000
+hybrid-linear,q24,ADA accessibility improvements for sidewalks and curb ramps,1.0000,1.0000,1.0000,0.2778,1.0000,1.0000,0.9048,0.5556,1.0000
+hybrid-linear,q25,new water tower construction,1.0000,0.6000,0.5801,0.2143,1.0000,0.6000,0.5970,0.4286,1.0000

@@ -102,6 +102,37 @@ can be trusted: if it is well below 1.0 for a method, its recall is underestimat
 Qrels are tied to passage IDs, so changing `--size` or `--overlap`, or the document
 set, means you must re-pool and re-label.
 
+## Results
+
+25 resident queries, 470 pooled passages (top 10 from each method), all judged by
+hand: 184 highly relevant, 144 partially relevant, 142 not relevant. Every method has
+judged@10 = 1.000, so no score is deflated by unjudged passages. Full numbers are in
+[results/summary.csv](results/summary.csv) and [results/per_query.csv](results/per_query.csv).
+
+| method        | MRR   | P@5   | nDCG@5 | P@10  | nDCG@10 | R@10  | p (nDCG@10 vs BM25) |
+|---------------|-------|-------|--------|-------|---------|-------|---------------------|
+| bm25          | 0.927 | 0.808 | 0.663  | 0.732 | 0.711   | 0.610 | —                   |
+| dense         | 0.858 | 0.752 | 0.596  | 0.696 | 0.644   | 0.592 | 0.210               |
+| hybrid-rrf    | 0.923 | **0.832** | **0.704** | **0.764** | **0.745** | **0.630** | 0.388 |
+| hybrid-linear | **0.953** | **0.832** | 0.702 | 0.752 | 0.742 | 0.617 | 0.325          |
+
+- Both hybrids beat BM25 on average, but no difference is significant at p < 0.05
+  with 25 queries.
+- Per query, hybrid-rrf beats BM25 on 11 queries and loses on 14 (hybrid-linear:
+  11 wins, 2 ties, 12 losses). The higher mean comes from a few large wins.
+- The large wins are natural-language questions where the answer uses different words
+  than the query: q04 *new greenway connections planned in Holly Springs* (+0.55
+  nDCG@10), q17 *downtown streetscape and parking changes* (+0.31), q09 *who do I
+  contact about flooding or drainage in my yard* (+0.31).
+- BM25 does best on keyword-style and plan-title queries: q20 *parks recreation and
+  greenways master plan goals* (−0.20 for hybrid-rrf), q21 *bike lanes and biking
+  routes* (−0.17), q23 *long range comprehensive plan for growth* (−0.16).
+- Dense alone is the weakest method (9 wins, 16 losses against BM25). It struggles with
+  proper nouns such as *Apex Peakway* (q03: 0.128 vs 0.585).
+
+Recall@k is measured against the pooled relevant set, so it is an upper bound on
+true recall.
+
 ## Layout
 
 ```
@@ -110,5 +141,7 @@ locallens/   collect.py extract.py chunk.py search.py evaluate.py metrics.py cli
 app.py       Streamlit demo
 data/        seeds.txt, manual/ (tracked); raw/, processed/ (generated)
 eval/        queries.tsv, pool.csv, qrels.tsv
+results/     summary.csv, per_query.csv (from `evaluate`)
+docs/        final_report.md, demo_script.md
 tests/       unit tests + end-to-end test on a fictional fixture corpus
 ```
