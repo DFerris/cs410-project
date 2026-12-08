@@ -184,7 +184,13 @@ def extract_all(raw_dir: Path = config.RAW_DIR, out: Path = config.DOCUMENTS_FIL
 
     Returns:
         The number of documents written.
+
+    Raises:
+        FileNotFoundError: If ``raw_dir`` has no ``meta.jsonl`` (nothing has
+            been collected), so an existing ``documents.jsonl`` is not wiped.
     """
+    if not (raw_dir / "meta.jsonl").exists():
+        raise FileNotFoundError(f"{raw_dir / 'meta.jsonl'} not found; run `collect` first")
     meta = load_meta(raw_dir / "meta.jsonl")
     docs, seen = [], {}
     for m in meta.values():

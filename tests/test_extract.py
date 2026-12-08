@@ -1,4 +1,6 @@
-from locallens.extract import extract_html
+import pytest
+
+from locallens.extract import extract_all, extract_html
 
 PAGE = b"""<html><head><title>Site | Town</title></head><body>
 <nav><a>Home</a><a>Departments</a></nav>
@@ -56,3 +58,11 @@ def test_clean_title_strips_file_type_markers():
     assert clean_title("Bike Apex: The Comprehensive Bicycle Plan (PDF)") == "Bike Apex: The Comprehensive Bicycle Plan"
     assert clean_title("Apex Quick Reference Map PDF") == "Apex Quick Reference Map"
     assert clean_title("  Downtown   Plan ") == "Downtown Plan"
+
+
+def test_extract_all_refuses_without_meta(tmp_path):
+    out = tmp_path / "documents.jsonl"
+    out.write_text("keep me\n")
+    with pytest.raises(FileNotFoundError):
+        extract_all(raw_dir=tmp_path / "raw", out=out, log=lambda *_: None)
+    assert out.read_text() == "keep me\n"

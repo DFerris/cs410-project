@@ -16,7 +16,7 @@ so that file is the single list of dependencies.
 conda create -n locallens python=3.13 -y
 conda activate locallens
 pip install -r requirements.txt && pip install -e .
-python -m pytest            # 39 tests; the dense test downloads a ~90 MB model once
+python -m pytest            # 40 tests; the dense test downloads a ~90 MB model once
 ```
 
 Run `conda activate locallens` in every new terminal before using `python -m locallens`.

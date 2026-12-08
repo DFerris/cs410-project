@@ -72,17 +72,25 @@ def cmd_index(a):
 def cmd_build(a):
     """``build``: run extract, chunk, and index in sequence.
 
+    If nothing has been collected (no ``data/raw/meta.jsonl``), extract and
+    chunk are skipped and the committed ``data/processed/passages.jsonl`` is
+    indexed as is.
+
     Args:
         a: Parsed command-line arguments.
 
     Returns:
         None.
     """
+    from . import config
     from .chunk import chunk_all
     from .extract import extract_all
     from .search import build_indexes
-    extract_all()
-    chunk_all(size=a.size, overlap=a.overlap)
+    if (config.RAW_DIR / "meta.jsonl").exists():
+        extract_all()
+        chunk_all(size=a.size, overlap=a.overlap)
+    else:
+        print("no data/raw/meta.jsonl; indexing the existing data/processed/passages.jsonl")
     build_indexes(model_name=a.model, dense=not a.no_dense)
 
 
