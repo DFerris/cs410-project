@@ -25,6 +25,23 @@ A `ModuleNotFoundError` (e.g. `No module named 'nltk'`) means the environment is
 Not using conda? A plain venv works too:
 `python3 -m venv .venv && source .venv/bin/activate`, then the same `pip install` line.
 
+## Quick start
+
+The processed corpus (`data/processed/`) is committed, so you don't need to crawl.
+After [Setup](#setup):
+
+```bash
+python -m locallens index        # builds BM25 + dense indexes (~1-3 min on a laptop CPU)
+python -m locallens search "when will the Holly Springs Road widening be finished"
+python -m locallens search "sidewalk projects near schools" -m bm25 --town Apex -k 3
+streamlit run app.py             # web demo at http://localhost:8501
+python -m locallens evaluate     # reproduces the numbers in Results
+```
+
+The first `index` run downloads the ~90 MB sentence-transformers model. In the web demo,
+type a question, pick a method and towns in the sidebar, or tick "Compare all methods side
+by side". Each result links to its source page or PDF page.
+
 ## Pipeline
 
 | Step | Command | Output |
@@ -33,7 +50,7 @@ Not using conda? A plain venv works too:
 | 2. Extract | `python -m locallens extract` | `data/processed/documents.jsonl` |
 | 3. Chunk | `python -m locallens chunk [--size 180 --overlap 40]` | `data/processed/passages.jsonl` |
 | 4. Index | `python -m locallens index [--no-dense]` | `indexes/` |
-| 2–4 | `python -m locallens build` | |
+| 2–4 | `python -m locallens build` (skips 2–3 if `data/raw/` is empty) | |
 | Search | `python -m locallens search "new greenway connections" -m hybrid-rrf [--town Apex]` | |
 | Demo | `streamlit run app.py` | |
 
@@ -119,8 +136,7 @@ judged@10 = 1.000, so no score is deflated by unjudged passages. Full numbers ar
   with 25 queries.
 - Per query, hybrid-rrf beats BM25 on 11 queries and loses on 14 (hybrid-linear:
   11 wins, 2 ties, 12 losses). The higher mean comes from a few large wins.
-- The large wins are natural-language questions where the answer uses different words
-  than the query: q04 *new greenway connections planned in Holly Springs* (+0.55
+- The large wins are natural-language questions: q04 *new greenway connections planned in Holly Springs* (+0.55
   nDCG@10), q17 *downtown streetscape and parking changes* (+0.31), q09 *who do I
   contact about flooding or drainage in my yard* (+0.31).
 - BM25 does best on keyword-style and plan-title queries: q20 *parks recreation and
@@ -132,13 +148,36 @@ judged@10 = 1.000, so no score is deflated by unjudged passages. Full numbers ar
 Recall@k is measured against the pooled relevant set, so it is an upper bound on
 true recall.
 
+## Implementation
+
+Data flows `collect → extract → chunk → index → search`, one module per stage, with
+JSONL files between stages so each step can be re-run on its own. Paths and settings
+live in [locallens/config.py](locallens/config.py); [cli.py](locallens/cli.py) wires the
+stages to `python -m locallens <command>`.
+
+| Module | What it does |
+|---|---|
+| [collect.py](locallens/collect.py) | `PoliteSession` checks `robots.txt`, enforces the crawl delay, and fetches pages. `crawl` visits the seeds, interleaving hosts, and follows linked PDFs / `DocumentCenter` files on the same host. Files are saved to `data/raw/` under a hash of the URL, with metadata (URL, title, category, town, type) in `meta.jsonl`. `import_manual` adds hand-saved files from `data/manual/`. |
+| [extract.py](locallens/extract.py) | `extract_html` keeps the page's main content, drops menus/footers/banners, and splits the text into blocks by heading. `extract_pdf` extracts text page by page with pypdf. `extract_all` writes `documents.jsonl` and skips empty files and exact duplicates (by content hash). |
+| [chunk.py](locallens/chunk.py) | `chunk_document` splits each document into 180-word windows with 40 words of overlap, staying inside a section where possible. Passage IDs are `<doc_id>-NNNN`; `source_link` adds `#page=N` for PDFs. |
+| [textutil.py](locallens/textutil.py) | Normalization, tokenization (Porter stemming, a built-in stopword list), and JSONL helpers. |
+| [retrieval/bm25.py](locallens/retrieval/bm25.py) | BM25 from scratch: an inverted index of term → (passage, tf) postings, document lengths, and IDF; `scores` accumulates the BM25 formula over the query terms' postings. |
+| [retrieval/dense.py](locallens/retrieval/dense.py) | Encodes passages with sentence-transformers into normalized embeddings (`indexes/embeddings.npy`); a query is scored by dot product (cosine). Loads the model from the local cache first, so searches work offline. |
+| [retrieval/hybrid.py](locallens/retrieval/hybrid.py) | `rrf` (Reciprocal Rank Fusion) and `linear` (min-max normalized weighted sum) fuse the top 100 from BM25 and dense. |
+| [search.py](locallens/search.py) | `build_indexes` indexes title + section + text of every passage. `Searcher` loads the indexes once and serves `search(query, method, k, towns)`, returning `Hit`s with title, section, text, and link. |
+| [evaluate.py](locallens/evaluate.py), [metrics.py](locallens/metrics.py) | Blind pooling, label import, and P@k / R@k / MRR / nDCG@k / judged@k with a paired permutation test. |
+| [app.py](app.py) | Streamlit UI on top of `Searcher`: method and town selection, highlighting of query terms, compare mode. |
+
+Tests in [tests/](tests/) cover each stage, plus an end-to-end run on a small fictional corpus
+in `tests/fixtures/`.
+
 ## Layout
 
 ```
 locallens/   collect.py extract.py chunk.py search.py evaluate.py metrics.py cli.py
              retrieval/{bm25,dense,hybrid}.py
 app.py       Streamlit demo
-data/        seeds.txt, manual/ (tracked); raw/, processed/ (generated)
+data/        seeds.txt, manual/, processed/ (tracked); raw/ (generated by collect)
 eval/        queries.tsv, pool.csv, qrels.tsv
 results/     summary.csv, per_query.csv (from `evaluate`)
 docs/        final_report.md, demo_script.md
