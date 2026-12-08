@@ -5,7 +5,6 @@ __pycache__/
 .DS_Store
 # generated data (rebuild with the pipeline)
 data/raw/
-data/processed/
 indexes/
 results/*
 !results/summary.csv
