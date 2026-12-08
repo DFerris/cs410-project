@@ -91,8 +91,7 @@ results link to the page they came from (`…pdf#page=N`).
    system found which passage.
 3. Fill in the `relevance` column: **0** = not relevant, **1** = partially relevant,
    **2** = highly relevant. Then run `python -m locallens labels` to merge your labels
-   into `eval/qrels.tsv`. All 470 pooled passages were labeled by one annotator.
-   You can re-run `pool` safely because it pre-fills labels that already exist.
+   into `eval/qrels.tsv`. You can re-run `pool` safely because it pre-fills labels that already exist.
 4. `python -m locallens evaluate -k 5 10` reports P@k, MRR, nDCG@k (gain 2^rel − 1),
    and Recall@k for each method, plus `judged@k` and a paired permutation-test p-value
    against BM25. Results go to `results/summary.csv` and `results/per_query.csv`.
