@@ -1,6 +1,6 @@
 # LocalLens: Ranked Retrieval over Municipal Infrastructure Documents
 
-CS 410 Final Report. Team: Dylan, Charles.
+CS 410 Final Report. Team: Dylan Ferris (dferris2), Charles Heley (cheley2).
 
 ## 1. Introduction
 
@@ -16,6 +16,10 @@ does not generate answers.
 
 We compare a lexical baseline (BM25), a dense bi-encoder, and two hybrid fusion methods,
 evaluated on 25 resident-style queries with graded relevance judgments made by hand.
+
+We picked this problem because in a growing community it's interesting to know how town
+improvements and projects will affect one's daily life and what new benefits will be
+available throughout the coming years.
 
 ## 2. Data Collection
 
@@ -98,6 +102,11 @@ pairs**, all judged by hand on a graded scale:
 
 The number of relevant passages (grade ≥ 1) per query ranges from 3 to 22.
 
+We graded passages based on the correct town being named, the document noting relevant years
+and project areas, and if the passage was more than just a data dump. We compared the
+question specifics to the retrieved passage to make sure a generalized retrieval wasn't scored
+too highly.
+
 ### 4.3 Metrics
 
 P@k, Recall@k, MRR, and nDCG@k with gain 2^rel − 1, for k = 5 and 10. We also report
@@ -168,8 +177,7 @@ wins are natural-language questions:
   BM25's top results are long master-plan passages that repeat "Holly Springs" and
   "plan". The dense model's top result is the town's *Greenway Connections* project page.
 - q09 *who do I contact about flooding or drainage in my yard* (0.390 → 0.699) and
-  q10 *stormwater utility fee on my bill* (0.505 → 0.785). Town pages describe
-  these topics in stormwater terms rather than the resident's wording.
+  q10 *stormwater utility fee on my bill* (0.505 → 0.785).
 - q17 *downtown streetscape and parking changes* (0.484 → 0.798).
 
 **BM25 wins on keyword and title-like queries.** When the query matches the town's own
@@ -209,7 +217,7 @@ single document.
   PDFs are excluded because we do not run OCR.
 - **Untuned parameters.** BM25 parameters, chunk size, and α were not tuned.
 
-## 7. Future Work
+## 8. Future Work
 
 - Add a cross-encoder reranker on top of the hybrid top 50.
 - Adapt the fusion: weight dense higher for question-style queries and BM25 higher for
@@ -220,8 +228,8 @@ single document.
 
 ## 9. Team Contributions
 
-- **Dylan:** data collection (crawler, seed selection, access-rules handling), extraction and chunking, relevance labeling, evaluation.
-- **Charles:** indexing and retrieval (BM25, dense, hybrid), demo.
+- **Dylan Ferris (dferris2):** data collection (crawler, seed selection, access-rules handling), extraction and chunking, relevance labeling, evaluation.
+- **Charles Heley (cheley2):** indexing and retrieval (BM25, dense, hybrid).
 
 ## 10. Reproducing
 
