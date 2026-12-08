@@ -170,8 +170,8 @@ hybrid-linear 11/2/12.
 the queries (11 of 25), yet has the higher mean. A few large wins outweigh many small
 losses.
 
-**Dense helps when residents and the town use different words.** The biggest hybrid
-wins are natural-language questions:
+**Dense helps on natural-language questions.** The biggest hybrid
+wins:
 
 - q04 *new greenway connections planned in Holly Springs* (BM25 0.259 → rrf 0.812).
   BM25's top results are long master-plan passages that repeat "Holly Springs" and
@@ -233,18 +233,22 @@ single document.
 
 ## 10. Reproducing
 
+The processed corpus (`data/processed/`) is in the repository, so the results can be
+reproduced without crawling:
+
 ```bash
 conda create -n locallens python=3.13 -y && conda activate locallens
 pip install -r requirements.txt && pip install -e .
-python -m locallens collect --follow-pdfs --max-pdfs 4 --max-pdfs-total 120
-python -m locallens build
+python -m locallens index
 python -m locallens evaluate -k 5 10
 streamlit run app.py
 ```
 
-A new crawl may fetch different documents than our November 2026 snapshot. Passage IDs
-can then change, and the existing qrels will no longer line up with the passages (see
-the README).
+To collect a new snapshot instead, run
+`python -m locallens collect --follow-pdfs --max-pdfs 4 --max-pdfs-total 120` and then
+`python -m locallens build`. A new crawl may fetch different documents than our November
+2026 snapshot. Passage IDs can then change, and the existing qrels will no longer line up
+with the passages.
 
 ## References
 
