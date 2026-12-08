@@ -31,7 +31,7 @@ The processed corpus (`data/processed/`) is committed, so you don't need to craw
 After [Setup](#setup):
 
 ```bash
-python -m locallens index        # builds BM25 + dense indexes (~1-3 min on a laptop CPU)
+python -m locallens index        # builds BM25 + dense indexes (under a minute on a laptop CPU)
 python -m locallens search "when will the Holly Springs Road widening be finished"
 python -m locallens search "sidewalk projects near schools" -m bm25 --town Apex -k 3
 streamlit run app.py             # web demo at http://localhost:8501
