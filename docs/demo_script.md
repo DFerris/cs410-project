@@ -1,51 +1,109 @@
-# Demo Video Script (about 6–8 minutes)
+# Tutorial Video Script (about 8–10 minutes)
+
+A usage tutorial: install LocalLens, build the index, search from the command line and the
+web app, and reproduce the evaluation. Upload to Illinois Media Space.
 
 ## Before recording
 
+- Start from a fresh clone in a new folder, so the install steps on screen are real:
+  `git clone https://github.com/DFerris/cs410-project.git`
+- Make the terminal font large (Cmd +) and the browser zoom about 125%.
+- Run each search below once beforehand so you know what comes up.
+- Turn on Do Not Disturb.
+
+## 1. What it is (0:00–0:45)
+
+- LocalLens searches official Holly Springs and Apex, NC documents about roads, greenways,
+  sidewalks, parks, drainage, and construction.
+- You ask in plain language; it returns ranked passages with links to the source page or
+  PDF page. It ranks passages and does not generate answers.
+- Corpus: 166 documents, 4,912 passages, collected from the two town websites.
+- Team: Dylan Ferris and Charles Heley.
+
+## 2. Install (0:45–2:00)
+
+Show the README's Setup section, then run:
+
 ```bash
+conda create -n locallens python=3.13 -y
 conda activate locallens
-python -m locallens search "test" -m dense -k 1   # warm up the model cache
+pip install -r requirements.txt && pip install -e .
+python -m pytest
 ```
 
-## 1. Intro (0:00–0:45)
+- Point out: activate the environment in every new terminal. `No module named ...` means
+  it isn't active.
+- No conda? `python3 -m venv .venv && source .venv/bin/activate`, then the same pip line.
+- Tests should show 40 passed.
 
-- What LocalLens is: plain-language search over Holly Springs and Apex infrastructure
-  documents. It returns ranked passages with source links and does not generate answers.
-- Why: project information is scattered across town pages and long PDF plans, and the
-  towns use different words than residents.
-- Team and roles.
+## 3. Build the index (2:00–2:45)
 
-## 2. Data (0:45–1:45)
+```bash
+python -m locallens index
+```
 
-- Show `data/seeds.txt`: 103 hand-picked seed pages with categories.
-- Polite crawler: follows `robots.txt`, honors the 10 s crawl delay, uses an identifying
-  User-Agent. Cary and Raleigh block all bots (403), which is why we used Holly Springs
-  and Apex.
-- Corpus: 182 files → 166 documents → 4,912 passages, with PDF page links.
+- The processed corpus is already in the repo (`data/processed/`), so no crawling is needed.
+- It builds a BM25 index and dense embeddings in under a minute. The first run downloads
+  the ~90 MB sentence-transformers model.
 
-## 3. Live search (1:45–4:30)
+## 4. Search from the command line (2:45–4:15)
 
-1. **Hybrid wins:** compare mode, BM25 vs hybrid-rrf on
-   *new greenway connections planned in Holly Springs*.
-   BM25 returns general master-plan text. Hybrid surfaces the Greenway Connections
-   project page. Click a link to show it opens the source.
-2. **Natural-language question:** *who do I contact about flooding or drainage in my yard*,
-   using dense or hybrid.
-3. **BM25 wins:** compare BM25 vs dense on *Apex Peakway construction schedule*.
-   Dense misses the proper noun, BM25 finds it, and hybrid keeps it.
-4. **Town filter:** run *parks bond* with only Apex selected, then only Holly Springs.
-5. **PDF page link:** open a master-plan result that jumps to `…pdf#page=N`.
+```bash
+python -m locallens search "when will the Holly Springs Road widening be finished"
+```
 
-## 4. Evaluation (4:30–6:30)
+- Walk through one result: rank and score, town > title > section, the link, the passage.
 
-- 25 queries, blind pool of the top 10 from each method, 470 passages labeled 0/1/2 by hand.
-- Show the results table. Hybrid-rrf has the best nDCG@10 (0.745 vs 0.711 for BM25), and
-  hybrid-linear has the best MRR (0.953).
-- The honest takeaway: no difference is significant at p < 0.05. Hybrid wins big on
-  question-style queries and loses slightly on keyword and title queries (11 wins, 14 losses).
+```bash
+python -m locallens search "sidewalk projects near schools" -m bm25 --town Apex -k 3
+```
 
-## 5. Wrap-up (6:30–7:00)
+- `-m` picks the method: `bm25`, `dense`, `hybrid-rrf` (default), `hybrid-linear`.
+- `--town` limits results to one town (repeat it for both); `-k` sets the number of results.
+- `python -m locallens --help` lists all commands.
 
-- Limitations: 25 queries, a single November 2026 snapshot, no OCR for maps.
-- Future work: a cross-encoder reranker, query-adaptive fusion, per-document diversity.
-- Where to find the code and how to run it (README).
+## 5. Web app (4:15–7:15)
+
+```bash
+streamlit run app.py
+```
+
+Opens at http://localhost:8501.
+
+1. **Search:** type *new greenway connections planned in Holly Springs*. Point out the
+   highlighted query words, the town · category · section · page line, and click a title
+   to open the source page.
+2. **Sidebar settings:**
+   - **Ranking:** Hybrid (RRF), Hybrid (linear), BM25 (keyword), Semantic.
+   - **Results:** 3 to 25.
+   - **Towns:** remove Holly Springs and search *parks bond* to show only Apex results,
+     then switch.
+   - **Dense weight:** only affects Hybrid (linear).
+3. **Compare all methods side by side:** tick it and search
+   *new greenway connections planned in Holly Springs*. BM25's top results are general
+   master-plan text. Semantic puts the Greenway Connections page first, and both hybrids
+   lead with the Camp Branch Greenway project, a specific planned connection.
+4. Then search *Apex Peakway construction schedule*. The Apex Peakway North Widening page
+   is #4 for BM25 and missing from Semantic's top 10 (its top results are generic "Plans"
+   pages), but Hybrid (RRF) lifts it to #2: fusion keeps the keyword match.
+5. **PDF results:** open a master-plan result. The link jumps to the right PDF page.
+
+## 6. Reproduce the evaluation (7:15–8:30)
+
+```bash
+python -m locallens evaluate
+```
+
+- 25 resident queries, top 10 from each method pooled and labeled 0/1/2 by hand
+  (`eval/queries.tsv`, `eval/qrels.tsv`).
+- Show the table: hybrid-rrf has the best nDCG@10 (0.745 vs 0.711 for BM25), and
+  hybrid-linear the best MRR (0.953). No difference is significant at p < 0.05.
+- Output is written to `results/summary.csv` and `results/per_query.csv`.
+
+## 7. Where things are (8:30–9:15)
+
+- Show the README's Implementation table: collect → extract → chunk → index → search, one
+  module per stage, and `app.py` for the web app.
+- Optional: `python -m locallens collect --follow-pdfs` re-crawls the sites (polite crawler,
+  10 s delay, so 30+ minutes), then `python -m locallens build`.
+- The full write-up is `docs/final_report.md`.
