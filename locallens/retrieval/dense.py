@@ -8,11 +8,18 @@ Exhaustive search is fine for a corpus of a few thousand passages.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 
 from .. import config
+
+# Hugging Face falls back to copying cache files on Windows when symlinks are
+# unavailable. That fallback is supported; silence its repeated warning for
+# LocalLens users while still allowing an explicit environment override.
+if os.name == "nt":
+    os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 
 class DenseRetriever:

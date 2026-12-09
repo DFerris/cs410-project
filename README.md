@@ -39,8 +39,11 @@ python -m locallens evaluate     # reproduces the numbers in Results
 ```
 
 The first `index` run downloads the ~90 MB sentence-transformers model. In the web demo,
-type a question, pick a method and towns in the sidebar, or tick "Compare all methods side
-by side". Each result links to its source page or PDF page.
+choose an example question or enter your own, select towns and a ranking method, and open
+official source links from the result cards. Turn on comparison to inspect the rankings
+from every available method. Highlighted terms help you scan the passage evidence; scores
+are method-specific retrieval scores, not confidence estimates. LocalLens returns excerpts
+and does not generate answers.
 
 ## Pipeline
 

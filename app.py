@@ -1,4 +1,6 @@
-"""LocalLens demo: streamlit run app.py"""
+"""LocalLens: polished Streamlit interface for municipal document search."""
+
+from __future__ import annotations
 
 import html
 import re
@@ -9,100 +11,203 @@ from locallens import config
 from locallens.search import Searcher
 from locallens.textutil import STOPWORDS
 
-st.set_page_config(page_title="LocalLens", page_icon="🔎", layout="wide")
+st.set_page_config(
+    page_title="LocalLens | Local project search",
+    page_icon="🧭",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
-
-@st.cache_resource(show_spinner="Loading indexes…")
-def get_searcher(alpha: float) -> Searcher:
-    """Load the searcher once per process (cached by Streamlit).
-
-    Args:
-        alpha: Dense weight for hybrid-linear. Changing it reloads the searcher.
-
-    Returns:
-        A :class:`~locallens.search.Searcher`.
+st.markdown(
     """
+    <style>
+    :root { --ink: #172b26; --muted: #5d7069; --green: #146b52; --mint: #eaf4ef; }
+    .stApp { background: #f7f9f7; }
+    section[data-testid="stMain"] .block-container {
+      max-width: 1220px; padding-top: 4.5rem !important; padding-bottom: 3rem;
+    }
+    @media (max-width: 640px) {
+      section[data-testid="stMain"] .block-container { padding-top: 3.25rem !important; }
+    }
+    [data-testid="stSidebar"] { background: #f0f5f2; border-right: 1px solid #dce7e0; }
+    .brand-kicker { color: var(--green); font-size: .78rem; font-weight: 750;
+      letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
+    .hero-title { color: var(--ink); font-size: clamp(2.1rem, 4vw, 3.25rem);
+      font-weight: 760; line-height: 1.04; letter-spacing: -.045em; margin: 0; }
+    .hero-copy { color: var(--muted); font-size: 1.08rem; max-width: 740px;
+      line-height: 1.6; margin-top: .8rem; }
+    .eyebrow { color: var(--green); font-size: .74rem; font-weight: 750;
+      letter-spacing: .1em; text-transform: uppercase; }
+    .result-text { color: #263b34; font-size: .96rem; line-height: 1.65; }
+    mark { background: #d9f0aa; color: #1d392c; border-radius: 3px; padding: 0 .08em; }
+    div[data-testid="stVerticalBlockBorderWrapper"] { border-color: #dce7e0; }
+    .footer-note { color: #6b7c75; font-size: .82rem; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+@st.cache_resource(show_spinner="Loading LocalLens indexes…")
+def get_searcher(alpha: float) -> Searcher:
+    """Load search indexes once per process."""
     return Searcher(alpha=alpha)
 
 
 def highlight(text: str, query: str) -> str:
-    """HTML-escape a passage and wrap query terms in ``<mark>``.
-
-    Matches any word starting with a query term, so "greenway" also highlights
-    "greenways". Stopwords and terms of 2 or fewer characters are ignored.
-
-    Args:
-        text: Passage text.
-        query: The user's query.
-
-    Returns:
-        Safe HTML.
-    """
-    terms = [t for t in re.findall(r"[a-z0-9]+", query.lower()) if t not in STOPWORDS and len(t) > 2]
-    out = html.escape(text)
-    if terms:
-        # match word starts so "greenway" also lights up "greenways"
-        pattern = re.compile(r"\b(" + "|".join(map(re.escape, terms)) + r")\w*", re.I)
-        out = pattern.sub(lambda m: f"<mark>{m.group(0)}</mark>", out)
-    return out
+    """Escape passage text and highlight meaningful query terms safely."""
+    terms = [
+        term
+        for term in re.findall(r"[a-z0-9]+", query.lower())
+        if term not in STOPWORDS and len(term) > 2
+    ]
+    escaped = html.escape(text)
+    if not terms:
+        return escaped
+    pattern = re.compile(r"\b(" + "|".join(map(re.escape, terms)) + r")\w*", re.I)
+    return pattern.sub(lambda match: f"<mark>{match.group(0)}</mark>", escaped)
 
 
-st.title("LocalLens")
-st.caption("Search Holly Springs and Apex, NC infrastructure and development documents. "
-           "Results are passages from official sources. Open the link to read the full document.")
+def choose_example(query: str) -> None:
+    """Place an example query into the search box and run it."""
+    st.session_state["query_input"] = query
+    st.session_state["run_search"] = True
+
+
+def render_result(hit, query: str) -> None:
+    """Render one passage as a source-first evidence card."""
+    passage = hit.passage
+    metadata = [
+        value
+        for value in (
+            passage.get("town"),
+            passage.get("category"),
+            passage.get("section"),
+            f"PDF page {passage['page_start']}" if passage.get("page_start") else None,
+        )
+        if value
+    ]
+
+    with st.container(border=True):
+        top = st.columns([0.84, 0.16])
+        with top[0]:
+            st.markdown(f"<span class='eyebrow'>Result {hit.rank:02d}</span>", unsafe_allow_html=True)
+            st.subheader(passage.get("title", "Untitled source"))
+        with top[1]:
+            st.metric("Retrieval score", f"{hit.score:.3f}")
+        if metadata:
+            st.caption("  ·  ".join(metadata))
+        st.markdown(
+            f"<div class='result-text'>{highlight(passage.get('text', ''), query)}</div>",
+            unsafe_allow_html=True,
+        )
+        st.link_button("Open official source ↗", hit.link, use_container_width=False)
+
+
+st.markdown("<div class='brand-kicker'>LocalLens · Civic information, found</div>", unsafe_allow_html=True)
+st.markdown("<h1 class='hero-title'>Find the project behind your question.</h1>", unsafe_allow_html=True)
+st.markdown(
+    "<p class='hero-copy'>Search official infrastructure and development documents from "
+    "Holly Springs and Apex, North Carolina. LocalLens ranks the passages that match and "
+    "links you straight to the town source.</p>",
+    unsafe_allow_html=True,
+)
 
 if not (config.INDEX_DIR / "passage_ids.json").exists():
-    st.error("No index found. Run `python -m locallens build` first.")
+    st.warning("Search indexes are not built yet.")
+    st.code("python -m locallens build", language="bash")
     st.stop()
 
 with st.sidebar:
-    st.header("Settings")
-    alpha = st.slider("Dense weight (hybrid-linear)", 0.0, 1.0, 0.5, 0.05)
+    st.markdown("## Search settings")
+    alpha = st.slider("Dense weight for Hybrid (linear)", 0.0, 1.0, 0.5, 0.05)
     searcher = get_searcher(alpha)
-    labels = {"hybrid-rrf": "Hybrid (RRF)", "hybrid-linear": "Hybrid (linear)",
-              "bm25": "BM25 (keyword)", "dense": "Semantic"}
-    default = searcher.methods.index("hybrid-rrf") if "hybrid-rrf" in searcher.methods else 0
-    method = st.radio("Ranking", searcher.methods, index=default, format_func=labels.get)
-    k = st.slider("Results", 3, 25, 10)
-    towns = st.multiselect("Towns", searcher.towns, default=searcher.towns)
-    compare = st.checkbox("Compare all methods side by side")
-    st.markdown(f"**Corpus:** {len({p['doc_id'] for p in searcher.passages})} documents, "
-                f"{len(searcher.passages)} passages")
+    labels = {
+        "hybrid-rrf": "Hybrid · RRF",
+        "hybrid-linear": "Hybrid · linear",
+        "bm25": "BM25 · keyword",
+        "dense": "Semantic · meaning",
+    }
+    method = st.radio(
+        "Ranking method",
+        searcher.methods,
+        index=searcher.methods.index("hybrid-rrf") if "hybrid-rrf" in searcher.methods else 0,
+        format_func=lambda value: labels.get(value, value),
+    )
+    k = st.slider("Passages per method", 3, 25, 8)
+    towns = st.multiselect("Search in", searcher.towns, default=searcher.towns)
+    compare = st.checkbox("Compare every available method")
+    st.divider()
+    st.markdown("**Corpus at a glance**")
+    documents = len({passage["doc_id"] for passage in searcher.passages})
+    st.caption(f"{documents:,} official documents · {len(searcher.passages):,} searchable passages")
+    st.caption("The system ranks source text; it does not generate answers.")
 
-query = st.text_input("Ask about roads, greenways, sidewalks, parks, drainage, construction…",
-                      placeholder="e.g. new greenway connections planned near downtown")
+st.markdown("#### Try a question")
+examples = [
+    "When will the Holly Springs Road widening be finished?",
+    "Where are new greenway connections planned?",
+    "Who handles flooding or drainage in my yard?",
+]
+example_cols = st.columns(len(examples))
+for column, example in zip(example_cols, examples):
+    with column:
+        st.button(
+            example,
+            key=f"example_{examples.index(example)}",
+            on_click=choose_example,
+            args=(example,),
+            use_container_width=True,
+        )
 
+with st.form("search_form", clear_on_submit=False):
+    input_col, action_col = st.columns([0.83, 0.17])
+    with input_col:
+        st.text_input(
+            "Your question",
+            key="query_input",
+            label_visibility="collapsed",
+            placeholder="Try a road project, sidewalk, park, drainage issue, or construction question…",
+        )
+    with action_col:
+        submitted = st.form_submit_button("Search documents", type="primary", use_container_width=True)
 
-def render(hits, q):
-    """Display a list of search results.
+quick_run = st.session_state.pop("run_search", False)
+run_search = submitted or quick_run
+query = st.session_state.get("query_input", "").strip()
 
-    Args:
-        hits: :class:`~locallens.search.Hit` objects to show.
-        q: The query, used for highlighting.
-
-    Returns:
-        None.
-    """
-    if not hits:
-        st.info("No matching passages.")
-    for h in hits:
-        p = h.passage
-        meta = " · ".join(x for x in (
-            p.get("town"), p.get("category"), p.get("section"),
-            f"page {p['page_start']}" if p.get("page_start") else "") if x)
-        st.markdown(f"**{h.rank}. [{html.escape(p['title'])}]({h.link})**  \n"
-                    f"<small>{html.escape(meta)} · score {h.score:.3f}</small>",
-                    unsafe_allow_html=True)
-        st.markdown(f"<div style='margin:0 0 1.2em 0'>{highlight(p['text'], q)}</div>",
-                    unsafe_allow_html=True)
-
-
-if query:
-    if compare:
-        cols = st.columns(len(searcher.methods))
-        for col, m in zip(cols, searcher.methods):
-            with col:
-                st.subheader(labels[m])
-                render(searcher.search(query, m, k, towns), query)
+if run_search and query:
+    if not towns:
+        st.info("Choose at least one town in Search settings to see results.")
+    elif compare:
+        st.markdown("### Compare retrieval methods")
+        st.caption("Each column ranks passages independently. Scores are only meaningful within their method.")
+        columns = st.columns(len(searcher.methods), gap="medium")
+        for column, selected_method in zip(columns, searcher.methods):
+            with column:
+                st.markdown(f"#### {labels[selected_method]}")
+                hits = searcher.search(query, selected_method, k, towns)
+                st.caption(f"{len(hits)} passages")
+                if hits:
+                    for hit in hits:
+                        render_result(hit, query)
+                else:
+                    st.info("No matching passages.")
     else:
-        render(searcher.search(query, method, k, towns), query)
+        hits = searcher.search(query, method, k, towns)
+        st.markdown("### Ranked passages")
+        st.caption(f"{len(hits)} results · {labels[method]} · " + ", ".join(towns))
+        if hits:
+            for hit in hits:
+                render_result(hit, query)
+        else:
+            st.info("No matching passages. Try a broader phrase or include a project name.")
+elif not query:
+    st.info("Choose an example or enter a question to search the town documents.")
+
+st.divider()
+st.markdown(
+    "<p class='footer-note'>LocalLens is a CS 410 course project. Search results are excerpts "
+    "from public town documents; check the linked source for full context and current project details.</p>",
+    unsafe_allow_html=True,
+)

@@ -70,23 +70,27 @@ streamlit run app.py
 
 Opens at http://localhost:8501.
 
-1. **Search:** type *new greenway connections planned in Holly Springs*. Point out the
-   highlighted query words, the town · category · section · page line, and click a title
-   to open the source page.
-2. **Sidebar settings:**
-   - **Ranking:** Hybrid (RRF), Hybrid (linear), BM25 (keyword), Semantic.
-   - **Results:** 3 to 25.
-   - **Towns:** remove Holly Springs and search *parks bond* to show only Apex results,
-     then switch.
-   - **Dense weight:** only affects Hybrid (linear).
-3. **Compare all methods side by side:** tick it and search
+1. **Start with an example:** click *Where are new greenway connections planned?* to run a
+   real query. Point out the ranked passage cards, highlighted query terms, town · category
+   · section metadata, and *Open official source* link.
+2. **Try a custom query:** enter *new greenway connections planned in Holly Springs* and
+   submit. Explain that LocalLens retrieves source passages rather than generating an
+   answer; the linked page is where residents confirm full context.
+3. **Sidebar settings:**
+   - **Ranking method:** Hybrid · RRF, Hybrid · linear, BM25 · keyword, Semantic · meaning.
+   - **Passages per method:** 3 to 25.
+   - **Search in:** remove Holly Springs and search *parks bond* to show only Apex results,
+     then switch towns.
+   - **Dense weight:** only affects Hybrid · linear.
+4. **Compare every available method:** tick the comparison checkbox and submit
    *new greenway connections planned in Holly Springs*. BM25's top results are general
    master-plan text. Semantic puts the Greenway Connections page first, and both hybrids
-   lead with the Camp Branch Greenway project, a specific planned connection.
-4. Then search *Apex Peakway construction schedule*. The Apex Peakway North Widening page
+   lead with the Camp Branch Greenway project, a specific planned connection. Mention that
+   retrieval scores are specific to each method and should not be compared as confidence.
+5. Then search *Apex Peakway construction schedule*. The Apex Peakway North Widening page
    is #4 for BM25 and missing from Semantic's top 10 (its top results are generic "Plans"
-   pages), but Hybrid (RRF) lifts it to #2: fusion keeps the keyword match.
-5. **PDF results:** open a master-plan result. The link jumps to the right PDF page.
+   pages), but Hybrid · RRF lifts it to #2: fusion keeps the keyword match.
+6. **PDF results:** open a master-plan result. The link jumps to the right PDF page.
 
 ## 6. Reproduce the evaluation (7:15–8:30)
 
