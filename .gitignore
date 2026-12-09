@@ -12,3 +12,4 @@ results/*
 *.egg-info/
 crawl.log
 build.log
+video/
