@@ -1,0 +1,22 @@
+# Both palettes are given to Streamlit so the System / Light / Dark switch in
+# the app menu restyles every widget at once.
+
+[theme.light]
+primaryColor = "#146b52"
+backgroundColor = "#f7f9f7"
+secondaryBackgroundColor = "#eaf1ed"
+textColor = "#172b26"
+
+[theme.light.sidebar]
+backgroundColor = "#f0f5f2"
+secondaryBackgroundColor = "#ffffff"
+
+[theme.dark]
+primaryColor = "#5cc49b"
+backgroundColor = "#111816"
+secondaryBackgroundColor = "#1e2a25"
+textColor = "#e8f0eb"
+
+[theme.dark.sidebar]
+backgroundColor = "#18221e"
+secondaryBackgroundColor = "#24322c"

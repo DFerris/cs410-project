@@ -18,69 +18,34 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-THEMES = {
-    "Light": {
-        "bg": "#f7f9f7", "side": "#f0f5f2", "line": "#dce7e0", "ink": "#172b26",
-        "body": "#263b34", "muted": "#5d7069", "green": "#146b52", "field": "#ffffff",
-        "mark_bg": "#d9f0aa", "mark_ink": "#1d392c",
-    },
-    "Dark": {
-        "bg": "#111816", "side": "#18221e", "line": "#2c3c35", "ink": "#e8f0eb",
-        "body": "#cfdcd5", "muted": "#9fb2a9", "green": "#5cc49b", "field": "#1e2a25",
-        "mark_bg": "#40602a", "mark_ink": "#f1f8e8",
-    },
-}
-
-
-def apply_theme(name: str) -> None:
-    """Inject page styles that match Streamlit's active light or dark theme."""
-    t = THEMES[name]
-    variables = "".join(f"--{key.replace('_', '-')}: {value};" for key, value in t.items())
-    st.markdown(
-        f"""
+# Colors come from .streamlit/config.toml, which defines a light and a dark
+# palette. These styles only use inherited or translucent colors so they read
+# well in either theme.
+st.markdown(
+    """
     <style>
-    :root {{ {variables} }}
-    .stApp, [data-testid="stHeader"] {{ background: var(--bg); }}
-    .stApp, .stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-    .stApp [data-testid="stWidgetLabel"] *, .stApp [data-testid="stMetricValue"],
-    .stApp [data-testid="stMarkdownContainer"] {{ color: var(--ink); }}
-    .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stMetricLabel"] * {{
-      color: var(--muted);
-    }}
-    section[data-testid="stMain"] .block-container {{
+    section[data-testid="stMain"] .block-container {
       max-width: 1220px; padding-top: 4.5rem !important; padding-bottom: 3rem;
-    }}
-    @media (max-width: 640px) {{
-      section[data-testid="stMain"] .block-container {{ padding-top: 3.25rem !important; }}
-    }}
-    [data-testid="stSidebar"] {{ background: var(--side); border-right: 1px solid var(--line); }}
-    .stApp input, .stApp [data-baseweb="input"], .stApp [data-baseweb="select"] > div {{
-      background: var(--field) !important; color: var(--ink) !important;
-      border-color: var(--line) !important;
-    }}
-    .stApp button[kind="secondary"], .stApp a[data-testid="stBaseLinkButton-secondary"] {{
-      background: var(--field); color: var(--ink); border-color: var(--line);
-    }}
-    .stApp button[kind="secondary"] p, .stApp a[data-testid="stBaseLinkButton-secondary"] p {{
-      color: var(--ink);
-    }}
-    .stApp button[kind="primaryFormSubmit"] p, .stApp button[kind="primary"] p {{ color: #ffffff; }}
-    .brand-kicker {{ color: var(--green) !important; font-size: .78rem; font-weight: 750;
-      letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }}
-    .hero-title {{ color: var(--ink) !important; font-size: clamp(2.1rem, 4vw, 3.25rem);
-      font-weight: 760; line-height: 1.04; letter-spacing: -.045em; margin: 0; }}
-    .hero-copy {{ color: var(--muted) !important; font-size: 1.08rem; max-width: 740px;
-      line-height: 1.6; margin-top: .8rem; }}
-    .eyebrow {{ color: var(--green) !important; font-size: .74rem; font-weight: 750;
-      letter-spacing: .1em; text-transform: uppercase; }}
-    .result-text {{ color: var(--body) !important; font-size: .96rem; line-height: 1.65; }}
-    mark {{ background: var(--mark-bg); color: var(--mark-ink); border-radius: 3px; padding: 0 .08em; }}
-    div[data-testid="stVerticalBlockBorderWrapper"] {{ border-color: var(--line); }}
-    .footer-note {{ color: var(--muted) !important; font-size: .82rem; }}
+    }
+    @media (max-width: 640px) {
+      section[data-testid="stMain"] .block-container { padding-top: 3.25rem !important; }
+    }
+    .brand-kicker { color: #2f9473; font-size: .78rem; font-weight: 750;
+      letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
+    .hero-title { color: inherit; font-size: clamp(2.1rem, 4vw, 3.25rem);
+      font-weight: 760; line-height: 1.04; letter-spacing: -.045em; margin: 0; }
+    .hero-copy { color: inherit; opacity: .78; font-size: 1.08rem; max-width: 740px;
+      line-height: 1.6; margin-top: .8rem; }
+    .eyebrow { color: #2f9473; font-size: .74rem; font-weight: 750;
+      letter-spacing: .1em; text-transform: uppercase; }
+    .result-text { color: inherit; font-size: .96rem; line-height: 1.65; }
+    mark { background: rgba(150, 205, 80, .38); color: inherit; border-radius: 3px;
+      padding: 0 .08em; }
+    .footer-note { color: inherit; opacity: .7; font-size: .82rem; }
     </style>
     """,
-        unsafe_allow_html=True,
-    )
+    unsafe_allow_html=True,
+)
 
 
 @st.cache_resource(show_spinner="Loading LocalLens indexes…")
@@ -138,8 +103,6 @@ def render_result(hit, query: str) -> None:
         )
         st.link_button("Open official source ↗", hit.link, use_container_width=False)
 
-
-apply_theme("Dark" if st.context.theme.type == "dark" else "Light")
 
 st.markdown("<div class='brand-kicker'>LocalLens · Civic information, found</div>", unsafe_allow_html=True)
 st.markdown("<h1 class='hero-title'>Find the project behind your question.</h1>", unsafe_allow_html=True)
