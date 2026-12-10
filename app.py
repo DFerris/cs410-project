@@ -36,6 +36,11 @@ st.markdown(
       font-weight: 760; line-height: 1.04; letter-spacing: -.045em; margin: 0; }
     .hero-copy { color: inherit; opacity: .78; font-size: 1.08rem; max-width: 740px;
       line-height: 1.6; margin-top: .8rem; }
+    .card-head { display: flex; justify-content: space-between; align-items: center;
+      gap: .5rem; flex-wrap: wrap; }
+    .score { font-size: .78rem; white-space: nowrap; padding: .1rem .5rem;
+      border-radius: 999px; background: rgba(47, 148, 115, .14); }
+    .score b { font-variant-numeric: tabular-nums; font-weight: 700; }
     .eyebrow { color: #2f9473; font-size: .74rem; font-weight: 750;
       letter-spacing: .1em; text-transform: uppercase; }
     .result-text { color: inherit; font-size: .96rem; line-height: 1.65; }
@@ -89,12 +94,13 @@ def render_result(hit, query: str) -> None:
     ]
 
     with st.container(border=True):
-        top = st.columns([0.84, 0.16])
-        with top[0]:
-            st.markdown(f"<span class='eyebrow'>Result {hit.rank:02d}</span>", unsafe_allow_html=True)
-            st.subheader(passage.get("title", "Untitled source"))
-        with top[1]:
-            st.metric("Retrieval score", f"{hit.score:.3f}")
+        st.markdown(
+            f"<div class='card-head'><span class='eyebrow'>Result {hit.rank:02d}</span>"
+            f"<span class='score' title='Retrieval score (only comparable within one method)'>"
+            f"score <b>{hit.score:.3f}</b></span></div>",
+            unsafe_allow_html=True,
+        )
+        st.subheader(passage.get("title", "Untitled source"))
         if metadata:
             st.caption("  ·  ".join(metadata))
         st.markdown(
