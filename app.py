@@ -40,9 +40,8 @@ st.markdown(
       gap: .5rem; flex-wrap: wrap; }
     .score { font-size: .78rem; white-space: nowrap; padding: .2rem .7rem;
       border-radius: 999px; background: rgba(47, 148, 115, .14); }
-    .score b { font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700;
-      margin-left: .2rem; }
-    .compact-title { font-size: 1.05rem; font-weight: 700; line-height: 1.3;
+    .score b { font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .compact-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25;
       margin: .35rem 0 .25rem; }
     .eyebrow { color: #2f9473; font-size: .74rem; font-weight: 750;
       letter-spacing: .1em; text-transform: uppercase; }
@@ -103,7 +102,7 @@ def render_result(hit, query: str, compact: bool = False) -> None:
         st.markdown(
             f"<div class='card-head'><span class='eyebrow'>Result {hit.rank:02d}</span>"
             f"<span class='score' title='Retrieval score (only comparable within one method)'>"
-            f"score <b>{hit.score:.3f}</b></span></div>",
+            f"<b>{hit.score:.3f}</b></span></div>",
             unsafe_allow_html=True,
         )
         title = passage.get("title", "Untitled source")
