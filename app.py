@@ -38,9 +38,12 @@ st.markdown(
       line-height: 1.6; margin-top: .8rem; }
     .card-head { display: flex; justify-content: space-between; align-items: center;
       gap: .5rem; flex-wrap: wrap; }
-    .score { font-size: .78rem; white-space: nowrap; padding: .1rem .5rem;
+    .score { font-size: .78rem; white-space: nowrap; padding: .2rem .7rem;
       border-radius: 999px; background: rgba(47, 148, 115, .14); }
-    .score b { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .score b { font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700;
+      margin-left: .2rem; }
+    .compact-title { font-size: 1.05rem; font-weight: 700; line-height: 1.3;
+      margin: .35rem 0 .25rem; }
     .eyebrow { color: #2f9473; font-size: .74rem; font-weight: 750;
       letter-spacing: .1em; text-transform: uppercase; }
     .result-text { color: inherit; font-size: .96rem; line-height: 1.65; }
@@ -79,8 +82,11 @@ def choose_example(query: str) -> None:
     st.session_state["run_search"] = True
 
 
-def render_result(hit, query: str) -> None:
-    """Render one passage as a source-first evidence card."""
+def render_result(hit, query: str, compact: bool = False) -> None:
+    """Render one passage as a source-first evidence card.
+
+    compact uses a smaller title for the narrow columns of the compare view.
+    """
     passage = hit.passage
     metadata = [
         value
@@ -100,7 +106,11 @@ def render_result(hit, query: str) -> None:
             f"score <b>{hit.score:.3f}</b></span></div>",
             unsafe_allow_html=True,
         )
-        st.subheader(passage.get("title", "Untitled source"))
+        title = passage.get("title", "Untitled source")
+        if compact:
+            st.markdown(f"<div class='compact-title'>{html.escape(title)}</div>", unsafe_allow_html=True)
+        else:
+            st.subheader(title)
         if metadata:
             st.caption("  ·  ".join(metadata))
         st.markdown(
@@ -196,7 +206,7 @@ if run_search and query:
                 st.caption(f"{len(hits)} passages")
                 if hits:
                     for hit in hits:
-                        render_result(hit, query)
+                        render_result(hit, query, compact=True)
                 else:
                     st.info("No matching passages.")
     else:
