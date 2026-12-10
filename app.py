@@ -18,30 +18,37 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Colors come from .streamlit/config.toml, which defines a light and a dark
+# palette. These styles only use inherited or translucent colors so they read
+# well in either theme.
 st.markdown(
     """
     <style>
-    :root { --ink: #172b26; --muted: #5d7069; --green: #146b52; --mint: #eaf4ef; }
-    .stApp { background: #f7f9f7; }
     section[data-testid="stMain"] .block-container {
       max-width: 1220px; padding-top: 4.5rem !important; padding-bottom: 3rem;
     }
     @media (max-width: 640px) {
       section[data-testid="stMain"] .block-container { padding-top: 3.25rem !important; }
     }
-    [data-testid="stSidebar"] { background: #f0f5f2; border-right: 1px solid #dce7e0; }
-    .brand-kicker { color: var(--green); font-size: .78rem; font-weight: 750;
+    .brand-kicker { color: #2f9473; font-size: .78rem; font-weight: 750;
       letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
-    .hero-title { color: var(--ink); font-size: clamp(2.1rem, 4vw, 3.25rem);
+    .hero-title { color: inherit; font-size: clamp(2.1rem, 4vw, 3.25rem);
       font-weight: 760; line-height: 1.04; letter-spacing: -.045em; margin: 0; }
-    .hero-copy { color: var(--muted); font-size: 1.08rem; max-width: 740px;
+    .hero-copy { color: inherit; opacity: .78; font-size: 1.08rem; max-width: 740px;
       line-height: 1.6; margin-top: .8rem; }
-    .eyebrow { color: var(--green); font-size: .74rem; font-weight: 750;
+    .card-head { display: flex; justify-content: space-between; align-items: center;
+      gap: .5rem; flex-wrap: wrap; }
+    .score { font-size: .78rem; white-space: nowrap; padding: .2rem .7rem;
+      border-radius: 999px; background: rgba(47, 148, 115, .14); }
+    .score b { font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .compact-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25;
+      margin: .35rem 0 .25rem; }
+    .eyebrow { color: #2f9473; font-size: .74rem; font-weight: 750;
       letter-spacing: .1em; text-transform: uppercase; }
-    .result-text { color: #263b34; font-size: .96rem; line-height: 1.65; }
-    mark { background: #d9f0aa; color: #1d392c; border-radius: 3px; padding: 0 .08em; }
-    div[data-testid="stVerticalBlockBorderWrapper"] { border-color: #dce7e0; }
-    .footer-note { color: #6b7c75; font-size: .82rem; }
+    .result-text { color: inherit; font-size: .96rem; line-height: 1.65; }
+    mark { background: rgba(150, 205, 80, .38); color: inherit; border-radius: 3px;
+      padding: 0 .08em; }
+    .footer-note { color: inherit; opacity: .7; font-size: .82rem; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -74,8 +81,11 @@ def choose_example(query: str) -> None:
     st.session_state["run_search"] = True
 
 
-def render_result(hit, query: str) -> None:
-    """Render one passage as a source-first evidence card."""
+def render_result(hit, query: str, compact: bool = False) -> None:
+    """Render one passage as a source-first evidence card.
+
+    compact uses a smaller title for the narrow columns of the compare view.
+    """
     passage = hit.passage
     metadata = [
         value
@@ -89,12 +99,17 @@ def render_result(hit, query: str) -> None:
     ]
 
     with st.container(border=True):
-        top = st.columns([0.84, 0.16])
-        with top[0]:
-            st.markdown(f"<span class='eyebrow'>Result {hit.rank:02d}</span>", unsafe_allow_html=True)
-            st.subheader(passage.get("title", "Untitled source"))
-        with top[1]:
-            st.metric("Retrieval score", f"{hit.score:.3f}")
+        st.markdown(
+            f"<div class='card-head'><span class='eyebrow'>Result {hit.rank:02d}</span>"
+            f"<span class='score' title='Retrieval score (only comparable within one method)'>"
+            f"<b>{hit.score:.3f}</b></span></div>",
+            unsafe_allow_html=True,
+        )
+        title = passage.get("title", "Untitled source")
+        if compact:
+            st.markdown(f"<div class='compact-title'>{html.escape(title)}</div>", unsafe_allow_html=True)
+        else:
+            st.subheader(title)
         if metadata:
             st.caption("  ·  ".join(metadata))
         st.markdown(
@@ -190,7 +205,7 @@ if run_search and query:
                 st.caption(f"{len(hits)} passages")
                 if hits:
                     for hit in hits:
-                        render_result(hit, query)
+                        render_result(hit, query, compact=True)
                 else:
                     st.info("No matching passages.")
     else:
