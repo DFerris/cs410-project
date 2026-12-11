@@ -45,6 +45,15 @@ from every available method. Highlighted terms help you scan the passage evidenc
 are method-specific retrieval scores, not confidence estimates. LocalLens returns excerpts
 and does not generate answers.
 
+## Tutorial video
+
+- [Download the final software-usage tutorial](video/LocalLens-tutorial.mp4)
+- [Watch the Illinois Media Space copy](https://mediaspace.illinois.edu/media/t/1_iigned0d)
+
+**AI production disclosure:** Grokbot launched LocalLens and recorded the application
+running in real time; the voiceover was AI-generated. The search interactions and results
+shown in the video are from the actual running project.
+
 ## Pipeline
 
 | Step | Command | Output |
